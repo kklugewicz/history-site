@@ -365,7 +365,7 @@ details[open] summary { margin-bottom: 6px; }
 #tip { position: absolute; pointer-events: none; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-size: 13px; box-shadow: var(--shadow); white-space: nowrap; max-width: 360px; }
 #tip .t2 { display: block; color: var(--ink-soft); font-size: 12px; white-space: normal; }
 
-.pop-x, .pop-grip, .tl-year, #stories { display: none; }
+.pop-x, .pop-grip, .tl-year, #stories, .pgrid, .tl-ask, .tl-pick { display: none; }
 /* Phones: the map takes the whole screen. There is no reading panel; tapping a country (or a person, a faith or a war)
    brings up a pop-up card from the bottom that closes with its x, a swipe down or a tap on the sea. The year moves from
    the card at the top left into the timeline, which becomes a scrubber: play and the year above, a big-thumbed slider
@@ -440,6 +440,32 @@ details[open] summary { margin-bottom: 6px; }
   #slider:focus-visible { outline: none; }
   #slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 1px; }
   .ticks { height: 14px; margin-top: -4px; font-size: 10px; }
+
+  /* First a period: a row of them to tap (swipe for more), the year's own marked. Then the slider runs over just that
+     period, the arrows either side switch to the period before or after, and the period's name at the top brings the
+     row back. */
+  .timeline.picking .track, .timeline.picking .step, .timeline.picking #speed { display: none; }
+  .timeline.picking .pgrid { display: flex; grid-row: 2; grid-column: 1 / -1; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity;
+    margin: 2px -10px 0; padding: 2px 10px 4px; scroll-padding: 0 10px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .pgrid::-webkit-scrollbar { display: none; }
+  .ptile { flex: none; scroll-snap-align: start; min-width: 92px; max-width: 170px; height: 50px; padding: 6px 12px; border-radius: 10px; box-shadow: none;
+    border: 1.5px solid transparent; background: hsl(var(--h) var(--era-s) var(--era-l)); color: var(--ink);
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; text-align: left; }
+  .ptile b { max-width: 100%; font-size: 13px; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ptile span { max-width: 100%; font-family: var(--f-mono); font-size: 10px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptile.cur { border-color: var(--ink); }
+  .ptile:hover { border-color: var(--ink-soft); }
+  .ptile.cur:hover { border-color: var(--ink); }
+  .tl-head > .tl-ask { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .tl-ask b { color: var(--ink); font-weight: 600; }
+  /* the period's name is on its tile or its button, so the era beside the year goes */
+  .timeline.zoomed .tl-era, .timeline.picking .tl-era { display: none; }
+  .timeline.zoomed .tl-year, .timeline.picking .tl-year { flex: none; }
+  .timeline.zoomed .ticks span.minor { color: inherit; }
+  .tl-head > .tl-pick { display: inline-flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 6px; max-width: 170px; }
+  .tl-pick svg { flex: none; width: 11px; height: 11px; fill: currentColor; opacity: .7; }
+  .tl-pick span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .step:disabled { opacity: .3; cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) { .pol { transition: none; } .bm .pulse { animation: none; } .fb.flash > circle { animation: none; } }
 /* stories: the most important people's lives told a page at a time, like a story on a phone. A ring round a face
@@ -782,6 +808,7 @@ details[open] summary { margin-bottom: 6px; }
       <div class="ticks" id="ticks"></div>
     </div>
     <button class="step" id="next" type="button" aria-label="Forward in time">&#8250;</button>
+    <div class="pgrid" id="pgrid" role="group"></div>
   </div>
 </div>
 
@@ -1018,6 +1045,35 @@ details[open] summary { margin-bottom: 6px; }
     ['World Wars', 34, 37, 355], ['Cold War', 38, 41, 225], ['Information Age', 42, 45, 170]];
   const eraOf = i => ERAS.find(e => i >= e[1] && i <= e[2]);
   const eraName = y => eraOf(periodOf(y))[0];
+
+  // ---------- a phone's periods ----------
+  // On a phone the whole of history is too much for one slider, so the timeline first asks for a period: a row of
+  // them to pick from, then a slider over just that period, with the arrows either side switching to the period before
+  // or after. On a country's own timeline the periods are its own (dynasties, kingdoms, colonial eras). Computers keep
+  // the whole timeline. S.zoom is the period the phone's slider is on, null while it asks for one.
+  // [name, short name for the picker, first and last row of the spreadsheet]
+  const PERIODS = [
+    ['Prehistory & Bronze Age', 'Bronze Age', 0, 2], ['Iron Age & Classical Greece', 'Iron Age', 3, 6],
+    ['Rome and Han China', 'Rome & Han', 7, 12], ['Late Antiquity', 'Late Antiquity', 13, 15],
+    ['Early Middle Ages', 'Early Middle Ages', 16, 19], ['High & Late Middle Ages', 'Middle Ages', 20, 23],
+    ['Renaissance & Exploration', 'Renaissance', 24, 25], ['Science & Enlightenment', 'Enlightenment', 26, 28],
+    ['Revolutions & Industry', 'Industry', 29, 32], ['World Wars', 'World Wars', 33, 37],
+    ['Cold War', 'Cold War', 38, 41], ['Information Age', 'Today', 42, 45]];
+  const WGROUPS = PERIODS.map(([name, short, f, l]) => ({ name, short, a: f, b: l + 1, lo: snaps[f].span[0], hi: snaps[l].span[1], hue: eraOf(f)[3], first: f, last: l }));
+  // the periods of the slider's scale now: the world's, or the country's own
+  const groups = () => S.line ? (S.line.groups ||= S.line.periods.map((p, i) => ({ name: p.name, short: p.short || p.name, a: TL.cum[i], b: TL.cum[i + 1],
+    lo: TL.spans[i][0], hi: TL.spans[i][1], hue: HUES[(i * 5 + 3) % HUES.length], first: i, last: i }))) : WGROUPS;
+  function groupOf(y) {
+    const g = groups(), i = S.line ? segOf(y) : periodOf(y);
+    return Math.max(0, g.findIndex(x => i >= x.first && i <= x.last));
+  }
+  const phoneTl = () => isPhone() && !S.detail;
+  const picking = () => phoneTl() && S.zoom == null;
+  // the stretch of the scale the slider shows: one period on a phone, else all of it
+  function view() {
+    if (phoneTl() && S.zoom != null) { const g = groups()[S.zoom]; if (g) return { ...g, full: false }; }
+    return { a: 0, b: TL.max, lo: TL.lo, hi: TL.hi, full: true };
+  }
 
   // ---------- a country's own timeline ----------
   // Clicking a state switches the timeline to the history of the country it belongs to, told as its periods: China's
@@ -1297,7 +1353,7 @@ details[open] summary { margin-bottom: 6px; }
   const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true]));
   try { Object.assign(LAY, JSON.parse(localStorage.getItem('wtt-layers') || '{}')); } catch (e) {}
   // line: the country whose own timeline the slider is on (null on the world timeline); lineIdx: its period now
-  const S = { mode: 'map', detail: null, year: 1715, yf: 1715.5, pos: 0, idx: 0, step: 0, selected: null, selAt: null, person: null, faithSel: null, sheet: null,
+  const S = { mode: 'map', zoom: null, detail: null, year: 1715, yf: 1715.5, pos: 0, idx: 0, step: 0, selected: null, selAt: null, person: null, faithSel: null, sheet: null,
     line: null, lineIdx: -1, features: [], fc: null, file: null, k: 1, t: d3.zoomIdentity, playing: false, speed: 1 };
   // simplified drawing applies everywhere except inside a war, where every involved state must show
   const simple = () => !detailed && !(S.detail && S.detail.kind === 'war');
@@ -2936,11 +2992,13 @@ details[open] summary { margin-bottom: 6px; }
   function enterLine(l) {
     if (S.line === l) return;
     S.line = l; TL = l.scale; S.lineIdx = segOf(S.year); S.pos = posOfYear(S.year);
+    if (S.zoom != null) S.zoom = groupOf(S.year);   // a phone's slider stays on a period: the country's own, now
     if (!S.detail) { renderTimeline(); renderWhen(); }
   }
   function leaveLine() {
     if (!S.line) return;
     S.line = null; S.lineIdx = -1; TL = WORLD; S.pos = posOfYear(S.year);
+    if (S.zoom != null) S.zoom = groupOf(S.year);
     if (!S.detail) { renderTimeline(); renderWhen(); }
   }
   // the world timeline again, with nothing picked: the back button and Escape
@@ -3424,7 +3482,10 @@ details[open] summary { margin-bottom: 6px; }
     S.idx = i;
     const li = S.line ? segOf(y) : -1, lineChanged = li !== S.lineIdx;
     S.lineIdx = li;
-    if (!o.fromSlider) slider.value = S.pos;
+    // a phone's slider follows the year into the period it falls in (playing on, or a jump to a story's year)
+    if (phoneTl() && S.zoom != null) { const g = groupOf(y); if (g !== S.zoom) { S.zoom = g; renderTimeline(); } }
+    else if (picking() && (periodChanged || lineChanged)) markPick();
+    if (!o.fromSlider) slider.value = S.pos - view().a;
     if (lineChanged && followLine()) styleMap();
     renderWhen();
     if (periodChanged || lineChanged || o.force) { markEra(); renderPanelSoon(); }
@@ -3721,12 +3782,14 @@ details[open] summary { margin-bottom: 6px; }
   const TICKS = [[-10000, '10,000 BC'], [-1000, '1000 BC'], [1, 'AD 1'], [300, '300'], [800, '800'], [1300, '1300'], [1700, '1700'], [1850, '1850'], [1920, '1920'], [1970, '1970'], [snaps[N - 1].span[1], 'Now']];
   function renderTimeline() {
     const d = S.detail, bands = $('bands'), lanes = $('lanes'), ticks = $('ticks'), head = $('tlHead');
+    const tl = document.querySelector('.timeline');
+    tl.classList.toggle('picking', picking()); tl.classList.toggle('zoomed', phoneTl() && S.zoom != null);
     if (d) {
       const it = d.item, n = it.steps.length;
       slider.max = n - 1; slider.step = 1; slider.value = S.step;
       slider.setAttribute('aria-label', it.name + ' timeline');
       head.innerHTML = `<button type="button" id="back">&#8249; Back to ${esc(fmtYear(d.back))}</button><span><b>${esc(it.name)}</b><span class="tl-hint"> · press play to watch it unfold</span></span>`;
-      $('back').onclick = exitDetail;
+      $('back').onclick = exitDetail; wireHead();
       bands.style.display = 'none'; lanes.innerHTML = ''; lanes.style.height = '0';
       // long step labels ("Dec 1941 to Jun 1942") collide, so show every k-th one that fits
       const longest = Math.max(...it.steps.map(st => st.label.length)), room = $('track').clientWidth || 600;
@@ -3736,78 +3799,150 @@ details[open] summary { margin-bottom: 6px; }
       ticks.innerHTML = shown.map(i => `<span class="${i === 0 || i === n - 1 ? '' : 'minor'}" style="left:${xcss(i, Math.max(1, n - 1))}">${esc(it.steps[i].label)}</span>`).join('');
       return;
     }
+    if (picking()) return renderPick();
     if (S.line) return renderLine();
-    slider.max = N; slider.step = 'any'; slider.value = S.pos; slider.setAttribute('aria-label', 'Year');
+    const V = view(), VM = V.b - V.a, u = VM / N, X = p => xcss(p - V.a, VM), inV = (a, b) => b >= V.lo && a <= V.hi;
+    slider.max = VM; slider.step = 'any'; slider.value = S.pos - V.a; slider.setAttribute('aria-label', V.full ? 'Year' : V.name);
     slider.setAttribute('aria-valuetext', fmtYear(S.year));
     head.innerHTML = '<span class="tl-year" id="tlYear"></span>' + (S.mode === 'wars' ? '<span class="tl-hint"><b>Wars:</b> each coloured bar is a major war. Click one to follow it.</span>'
       : S.mode === 'religions' ? '<span class="tl-hint"><b>Religions:</b> each dot marks when a faith began. Click one to follow its spread.</span>'
       : S.mode === 'migrations' ? '<span class="tl-hint"><b>Migrations:</b> each coloured bar is a people on the move. Click one to follow it.</span>'
-      : `<span class="tl-hint">Era: <b id="eraName"></b></span>`) + `<span class="grow"></span><button type="button" id="speed" title="Playback speed"></button>`;
-    const speedTxt = () => $('speed').innerHTML = `<span class="tl-hint">Speed </span>${S.speed}×`;
-    speedTxt();
-    $('speed').onclick = () => { S.speed = S.speed >= 4 ? .5 : S.speed * 2; speedTxt(); };
+      : `<span class="tl-hint">Era: <b id="eraName"></b></span>`) + `<span class="grow"></span>${pickBtn(V)}<button type="button" id="speed" title="Playback speed"></button>`;
+    wireHead();
     fillTlYear();
     bands.style.display = '';
     bands.className = 'bands' + (S.mode === 'map' ? '' : ' dim');
-    bands.innerHTML = ERAS.map(e => `<div class="band${e[2] - e[1] < 1 ? ' short' : ''}" data-era="${e[1]}" title="${esc(e[0])}" style="--h:${e[3]};left:${xcss(e[1], N)};width:calc(${(e[2] + 1 - e[1]) / N} * (100% - var(--th, 16px)) - 1px)">${esc(e[0])}</div>`).join('');
+    // one band per era; on a phone's period only the eras inside it, cut to it
+    bands.innerHTML = ERAS.filter(e => e[2] >= V.a && e[1] < V.b).map(e => { const l = Math.max(e[1], V.a), r = Math.min(e[2] + 1, V.b);
+      return `<div class="band${e[2] - e[1] < 1 ? ' short' : ''}" data-era="${e[1]}" title="${esc(e[0])}" style="--h:${e[3]};left:${X(l)};width:calc(${(r - l) / VM} * (100% - var(--th, 16px)) - 1px)">${esc(e[0])}</div>`; }).join('');
     if (S.mode === 'wars') {
       const laneEnd = [], pitch = isPhone() ? 5 : 8; let html = '';
-      wars.slice().sort((a, b) => a.start - b.start).forEach(w => {
-        const l = posOfYear(w.start), r = Math.max(posOfYear(w.end) + 1 / 40, l + .25);
-        let lane = laneEnd.findIndex(x => x < l - .05); if (lane < 0) { lane = laneEnd.length; laneEnd.push(r); } else laneEnd[lane] = r;
-        html += `<button type="button" class="warbar" data-war="${w.id}" title="${esc(w.name)} (${fmtSpan(w.start, w.end)})" aria-label="${esc(w.name)}" style="background:${warColor(w)};top:${2 + lane * pitch}px;left:${xcss(l, N)};width:calc(${(r - l) / N} * (100% - var(--th, 16px)))"></button>`;
+      wars.filter(w => inV(w.start, w.end)).sort((a, b) => a.start - b.start).forEach(w => {
+        const l = posOfYear(Math.max(w.start, V.lo)), r = Math.max(posOfYear(Math.min(w.end, V.hi)) + u / 40, l + .25 * u);
+        let lane = laneEnd.findIndex(x => x < l - .05 * u); if (lane < 0) { lane = laneEnd.length; laneEnd.push(r); } else laneEnd[lane] = r;
+        html += `<button type="button" class="warbar" data-war="${w.id}" title="${esc(w.name)} (${fmtSpan(w.start, w.end)})" aria-label="${esc(w.name)}" style="background:${warColor(w)};top:${2 + lane * pitch}px;left:${X(l)};width:calc(${(r - l) / VM} * (100% - var(--th, 16px)))"></button>`;
       });
       lanes.innerHTML = html; lanes.style.height = (laneEnd.length * pitch + 4) + 'px';
     } else if (S.mode === 'religions') {
-      lanes.innerHTML = rel.stories.map(st => `<button type="button" class="pin" data-story="${st.id}" title="${esc(st.name)}, founded ${esc(st.founded)}" aria-label="${esc(st.name)}" style="background:${st.color};left:${xcss(posOfYear(st.steps[0].year), N)}"></button>`).join('');
+      lanes.innerHTML = rel.stories.filter(st => inV(st.steps[0].year, st.steps[0].year)).map(st => `<button type="button" class="pin" data-story="${st.id}" title="${esc(st.name)}, founded ${esc(st.founded)}" aria-label="${esc(st.name)}" style="background:${st.color};left:${X(posOfYear(st.steps[0].year))}"></button>`).join('');
       lanes.style.height = '18px';
     } else if (S.mode === 'migrations') {
       const laneEnd = [], pitch = isPhone() ? 5 : 8; let html = '';
-      MIGS.slice().sort((a, b) => a.start - b.start).forEach(m => {
-        const l = posOfYear(m.start), r = Math.max(posOfYear(m.end) + 1 / 40, l + .25);
-        let lane = laneEnd.findIndex(x => x < l - .05); if (lane < 0) { lane = laneEnd.length; laneEnd.push(r); } else laneEnd[lane] = r;
-        html += `<button type="button" class="warbar" data-mig="${m.id}" title="${esc(m.name)} (${fmtSpan(m.start, m.end)})" aria-label="${esc(m.name)}" style="background:${m.color};top:${2 + lane * pitch}px;left:${xcss(l, N)};width:calc(${(r - l) / N} * (100% - var(--th, 16px)))"></button>`;
+      MIGS.filter(m => inV(m.start, m.end)).sort((a, b) => a.start - b.start).forEach(m => {
+        const l = posOfYear(Math.max(m.start, V.lo)), r = Math.max(posOfYear(Math.min(m.end, V.hi)) + u / 40, l + .25 * u);
+        let lane = laneEnd.findIndex(x => x < l - .05 * u); if (lane < 0) { lane = laneEnd.length; laneEnd.push(r); } else laneEnd[lane] = r;
+        html += `<button type="button" class="warbar" data-mig="${m.id}" title="${esc(m.name)} (${fmtSpan(m.start, m.end)})" aria-label="${esc(m.name)}" style="background:${m.color};top:${2 + lane * pitch}px;left:${X(l)};width:calc(${(r - l) / VM} * (100% - var(--th, 16px)))"></button>`;
       });
       lanes.innerHTML = html; lanes.style.height = (laneEnd.length * pitch + 4) + 'px';
     } else { lanes.innerHTML = ''; lanes.style.height = '0'; }
-    ticks.innerHTML = TICKS.map(([y, t], i) => `<span class="${i === 0 || i === TICKS.length - 1 || y === 1300 ? '' : 'minor'}" style="left:${xcss(i === TICKS.length - 1 ? N : posOfYear(y), N)}">${esc(t)}</span>`).join('');
+    ticks.innerHTML = V.full ? TICKS.map(([y, t], i) => `<span class="${i === 0 || i === TICKS.length - 1 || y === 1300 ? '' : 'minor'}" style="left:${xcss(i === TICKS.length - 1 ? N : posOfYear(y), N)}">${esc(t)}</span>`).join('') : viewTicks(V);
     markEra();
   }
+  // ---------- the phone's period picker and the period's slider ----------
+  const tlEl = document.querySelector('.timeline');
+  // years as a picker tile shows them: 1000–300 BC, 299 BC–AD 299, 1900–1949, 1990–now
+  const comma = n => n >= 10000 ? n.toLocaleString('en') : '' + n;
+  const yrRange = (a, b) => { const e = b >= HI ? 'now' : '' + comma(Math.abs(b));
+    return a < 0 && b < 0 ? `${comma(-a)}–${e} BC` : a < 0 ? `${comma(-a)} BC–AD ${e}` : `${a}–${e}`; };
+  const fmtTick = y => y < 0 ? comma(-y) + ' BC' : y < 1000 ? 'AD ' + y : '' + y;
+  const GRID_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg>';
+  // on a phone's period, a button to go back to the picker, named for the period
+  const pickBtn = V => V.full ? '' : `<button type="button" id="pickBtn" class="tl-pick" aria-label="Pick another period (now ${esc(V.name)}, ${esc(yrRange(V.lo, V.hi))})">${GRID_SVG}<span>${esc(V.short)}</span></button>`;
+  function wireHead() {
+    const sp = $('speed');
+    if (sp) { const t = () => sp.innerHTML = `<span class="tl-hint">Speed </span>${S.speed}×`; t(); sp.onclick = () => { S.speed = S.speed >= 4 ? .5 : S.speed * 2; t(); }; }
+    const pb = $('pickBtn'); if (pb) pb.onclick = () => { stopPlay(); S.zoom = null; renderTimeline(); const c = $('pgrid').querySelector('.cur'); if (c) c.focus({ preventScroll: true }); };
+    const lb = $('lineBack'); if (lb) lb.onclick = closeLine;
+    // the arrows switch periods on a phone, and step through the years elsewhere
+    const ph = phoneTl() && S.zoom != null, n = groups().length;
+    $('prev').disabled = ph && S.zoom <= 0; $('next').disabled = ph && S.zoom >= n - 1;
+    $('prev').setAttribute('aria-label', ph ? 'Earlier period' : 'Back in time');
+    $('next').setAttribute('aria-label', ph ? 'Later period' : 'Forward in time');
+  }
+  // the years along a period's slider: where each of its rows of the spreadsheet begins (round years in a country's
+  // period), where there is room; the first and the last always
+  function viewTicks(V) {
+    const M = V.b - V.a, room = Math.max(200, ($('track').clientWidth || 360) - 16);
+    let ys;
+    if (!S.line) ys = d3.range(V.first, V.last + 1).map(i => snaps[i].span[0]);
+    else {
+      const L = V.hi - V.lo + 1, t = NICE.find(k => L / k <= 4) || 1000; ys = [V.lo];
+      for (let y = Math.ceil((V.lo + 1) / t) * t; y < V.hi; y += t) if (y) ys.push(y);
+    }
+    const it = ys.map(y => [posOfYear(y) - V.a, fmtTick(y)]).concat([[M, V.hi >= HI ? 'Now' : fmtTick(V.hi)]]), n = it.length - 1;
+    // (the first label hangs right of its mark and the last left of it)
+    const at = i => it[i][0] / M * room, wd = i => it[i][1].length * 6, keep = [0];
+    for (let i = 1; i < n; i++) {
+      const k = keep[keep.length - 1], right = k === 0 ? wd(0) - 8 : at(k) + wd(k) / 2;
+      if (at(i) >= room * .12 && at(i) - wd(i) / 2 >= right + 14 && at(i) + wd(i) / 2 <= room - wd(n) + 8 - 14) keep.push(i);
+    }
+    keep.push(n);
+    return keep.map(i => `<span class="${i === 0 || i === n ? '' : 'minor'}" style="left:${xcss(it[i][0], M)}">${esc(it[i][1])}</span>`).join('');
+  }
+  // the picker: a row of periods to tap, the one the year is in marked and scrolled to
+  function renderPick() {
+    const l = S.line, gs = groups(), g = groupOf(S.year);
+    $('tlHead').innerHTML = '<span class="tl-year" id="tlYear"></span><span class="grow"></span>' +
+      `<span class="tl-ask">${l ? `<b>${esc(l.name)}</b> · ` : ''}Pick a period</span>` +
+      (l ? `<button type="button" id="lineBack" title="Back to the world timeline (Esc)">&#8249; World</button>` : '');
+    wireHead(); fillTlYear();
+    const pg = $('pgrid');
+    pg.setAttribute('aria-label', (l ? l.name + ': ' : '') + 'periods of history');
+    pg.innerHTML = gs.map((x, i) => `<button type="button" class="ptile${i === g ? ' cur' : ''}" data-g="${i}" aria-pressed="${i === g}" title="${esc(x.name)}, ${esc(yrRange(x.lo, x.hi))}" style="--h:${x.hue}"><b>${esc(x.short)}</b><span>${esc(yrRange(x.lo, x.hi))}</span></button>`).join('');
+    scrollPick(false);
+  }
+  function scrollPick(smooth) {
+    const pg = $('pgrid'), c = pg.querySelector('.cur'); if (!c) return;
+    pg.scrollTo({ left: c.offsetLeft - (pg.clientWidth - c.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function markPick() {
+    const g = groupOf(S.year);
+    $('pgrid').querySelectorAll('.ptile').forEach(b => { const on = +b.dataset.g === g; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
+    scrollPick(true);
+  }
+  // a period picked: its slider, at the year if the year is in it, else at its start
+  function pickPeriod(i) {
+    const gs = groups(); i = clamp(i, 0, gs.length - 1);
+    stopPlay(); S.zoom = i; renderTimeline();
+    const g = gs[i];
+    if (S.year < g.lo || S.year > g.hi) setYear(g.lo);
+  }
+  $('pgrid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) pickPeriod(+b.dataset.g); });
   // a country's own timeline: a band for each period of its history (click one to go to its start), the years its
   // periods began below where they fit, and in the Wars tab the wars it fought
   const LINE_HUES = i => HUES[(i * 5 + 3) % HUES.length];
   function renderLine() {
-    const l = S.line, ps = l.periods, M = TL.max, n = ps.length, bands = $('bands'), lanes = $('lanes');
-    slider.max = M; slider.step = 'any'; slider.value = S.pos; slider.setAttribute('aria-label', l.name + ' timeline');
+    const l = S.line, ps = l.periods, n = ps.length, bands = $('bands'), lanes = $('lanes');
+    // on a phone, one of its periods (V); elsewhere all of them
+    const V = view(), M = V.b - V.a, u = M / TL.max, X = p => xcss(p - V.a, M), lo = Math.max(l.lo, V.lo), hi = Math.min(l.hi, V.hi);
+    slider.max = M; slider.step = 'any'; slider.value = S.pos - V.a; slider.setAttribute('aria-label', l.name + (V.full ? ' timeline' : ': ' + V.name));
     $('tlHead').innerHTML = '<span class="tl-year" id="tlYear"></span>' +
       `<button type="button" id="lineBack" title="Back to the world timeline (Esc)">&#8249; World<span class="tl-hint"> timeline</span></button>` +
       `<span class="tl-hint tl-line"><b>${esc(l.name)}</b>${l.own ? '' : ' · <span id="linePeriod"></span>'}</span>` +
-      `<span class="grow"></span><button type="button" id="speed" title="Playback speed"></button>`;
-    $('lineBack').onclick = closeLine;
-    const speedTxt = () => $('speed').innerHTML = `<span class="tl-hint">Speed </span>${S.speed}×`;
-    speedTxt();
-    $('speed').onclick = () => { S.speed = S.speed >= 4 ? .5 : S.speed * 2; speedTxt(); };
+      `<span class="grow"></span>${pickBtn(V)}<button type="button" id="speed" title="Playback speed"></button>`;
+    wireHead();
     fillTlYear();
     const room = Math.max(200, ($('track').clientWidth || 600) - 16);
     bands.style.display = '';
     bands.className = 'bands line' + (S.mode === 'map' ? '' : ' dim');
-    bands.innerHTML = ps.map((p, i) => `<div class="band" data-seg="${i}" title="${esc(p.name)}, ${esc(periodYears(p))}" style="--h:${LINE_HUES(i)};left:${xcss(TL.cum[i], M)};width:calc(${TL.w[i] / M} * (100% - var(--th, 16px)) - 1px)">${esc(p.short || p.name)}</div>`).join('');
+    bands.innerHTML = ps.map((p, i) => TL.cum[i] < V.a || TL.cum[i] >= V.b ? '' : `<div class="band" data-seg="${i}" title="${esc(p.name)}, ${esc(periodYears(p))}" style="--h:${LINE_HUES(i)};left:${X(TL.cum[i])};width:calc(${TL.w[i] / M} * (100% - var(--th, 16px)) - 1px)">${esc(p.short || p.name)}</div>`).join('');
     // a period too short for its name keeps its colour and shows the name on hover
     for (const b of bands.children) if (b.scrollWidth > b.clientWidth + 1) b.classList.add('tiny');
     if (S.mode === 'wars') {
       // the wars any of its states fought, inside its years
       l.wars ||= wars.filter(w => w.end >= l.lo && w.start <= l.hi && w.steps.some(st => (st.territories || []).some(t => t.polities.some(x => l.names.has(x)))));
       const laneEnd = [], pitch = isPhone() ? 5 : 8; let html = '';
-      l.wars.slice().sort((a, b) => a.start - b.start).forEach(w => {
-        const a = posOfYear(Math.max(w.start, l.lo)), b = Math.max(posOfYear(Math.min(w.end, l.hi)) + 1 / 40, a + .25);
-        let lane = laneEnd.findIndex(x => x < a - .05); if (lane < 0) { lane = laneEnd.length; laneEnd.push(b); } else laneEnd[lane] = b;
-        html += `<button type="button" class="warbar" data-war="${w.id}" title="${esc(w.name)} (${fmtSpan(w.start, w.end)})" aria-label="${esc(w.name)}" style="background:${warColor(w)};top:${2 + lane * pitch}px;left:${xcss(a, M)};width:calc(${(b - a) / M} * (100% - var(--th, 16px)))"></button>`;
+      l.wars.filter(w => w.end >= lo && w.start <= hi).sort((a, b) => a.start - b.start).forEach(w => {
+        const a = posOfYear(Math.max(w.start, lo)), b = Math.max(posOfYear(Math.min(w.end, hi)) + u / 40, a + .25 * u);
+        let lane = laneEnd.findIndex(x => x < a - .05 * u); if (lane < 0) { lane = laneEnd.length; laneEnd.push(b); } else laneEnd[lane] = b;
+        html += `<button type="button" class="warbar" data-war="${w.id}" title="${esc(w.name)} (${fmtSpan(w.start, w.end)})" aria-label="${esc(w.name)}" style="background:${warColor(w)};top:${2 + lane * pitch}px;left:${X(a)};width:calc(${(b - a) / M} * (100% - var(--th, 16px)))"></button>`;
       });
       lanes.innerHTML = html; lanes.style.height = (laneEnd.length * pitch + 4) + 'px';
     } else if (S.mode === 'religions') {
-      lanes.innerHTML = rel.stories.filter(st => st.steps[0].year >= l.lo && st.steps[0].year <= l.hi).map(st => `<button type="button" class="pin" data-story="${st.id}" title="${esc(st.name)}, founded ${esc(st.founded)}" aria-label="${esc(st.name)}" style="background:${st.color};left:${xcss(posOfYear(st.steps[0].year), M)}"></button>`).join('');
+      lanes.innerHTML = rel.stories.filter(st => st.steps[0].year >= lo && st.steps[0].year <= hi).map(st => `<button type="button" class="pin" data-story="${st.id}" title="${esc(st.name)}, founded ${esc(st.founded)}" aria-label="${esc(st.name)}" style="background:${st.color};left:${X(posOfYear(st.steps[0].year))}"></button>`).join('');
       lanes.style.height = '18px';
     } else { lanes.innerHTML = ''; lanes.style.height = '0'; }
+    if (!V.full) { $('ticks').innerHTML = viewTicks(V); return markEra(); }
     // the year each period began, where there is room; the first and the last always
     const lab = i => i === n ? (l.hi >= HI ? 'Now' : fmtYear(l.hi)) : fmtYear(TL.spans[i][0]);
     const at = i => (i === n ? M : TL.cum[i]) / M * room, wd = i => lab(i).length * 6.4 + 12;
@@ -3842,7 +3977,7 @@ details[open] summary { margin-bottom: 6px; }
   slider.addEventListener('input', () => {
     if (S.detail) { showStep(Math.round(+slider.value)); return; }
     stopPlay();
-    const p = +slider.value;
+    const V = view(), p = Math.min(+slider.value + V.a, V.b - 1e-6);   // a phone's slider ends with its period
     setYear(yearOfPos(p), { pos: p, yf: yearFloatOfPos(p), fromSlider: true });
   });
   slider.addEventListener('keydown', e => {
@@ -3850,16 +3985,16 @@ details[open] summary { margin-bottom: 6px; }
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageUp' || k === 'PageDown' || k === 'Home' || k === 'End') {
       e.preventDefault(); stopPlay();
-      if (k === 'Home') return setYear(TL.lo);
-      if (k === 'End') return setYear(TL.hi);
+      if (k === 'Home') return setYear(view().lo);
+      if (k === 'End') return setYear(view().hi);
       const dir = (k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageUp') ? 1 : -1;
       // a page is a period: of the world's timeline, or of the country's
       if (k.startsWith('Page')) { const sp = TL.spans, c = segOf(S.year), i = clamp(c + dir, 0, sp.length - 1); return setYear(dir > 0 || S.year === sp[c][0] ? sp[i][0] : sp[c][0]); }
       setYear(stepYear(S.year, dir));
     }
   });
-  $('prev').onclick = () => { stopPlay(); S.detail ? go(Math.max(0, S.step - 1)) : setYear(stepYear(S.year, -1)); };
-  $('next').onclick = () => { stopPlay(); S.detail ? go(Math.min(S.detail.item.steps.length - 1, S.step + 1)) : setYear(stepYear(S.year, 1)); };
+  $('prev').onclick = () => { stopPlay(); S.detail ? go(Math.max(0, S.step - 1)) : phoneTl() && S.zoom != null ? pickPeriod(S.zoom - 1) : setYear(stepYear(S.year, -1)); };
+  $('next').onclick = () => { stopPlay(); S.detail ? go(Math.min(S.detail.item.steps.length - 1, S.step + 1)) : phoneTl() && S.zoom != null ? pickPeriod(S.zoom + 1) : setYear(stepYear(S.year, 1)); };
 
   // ---------- play ----------
   // Playing moves the timeline at a steady pace: about four seconds a period at 1×, so deep time races and the
@@ -3875,7 +4010,11 @@ details[open] summary { margin-bottom: 6px; }
       storyTimer = setTimeout(turn, 2600 / S.speed);
       return;
     }
-    if (S.pos >= TL.max - .002) setYear(TL.lo);
+    // on a phone, play from the picker plays the period the year is in, and runs on into the periods after it
+    if (picking()) { S.zoom = groupOf(S.year); renderTimeline(); }
+    const V = view();
+    if (!V.full && S.zoom === groups().length - 1 && S.pos >= V.b - .002) setYear(V.lo);
+    else if (S.pos >= TL.max - .002) setYear(TL.lo);
     playLast = performance.now();
     const frame = now => {
       if (!S.playing) return;
