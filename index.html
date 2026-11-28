@@ -1054,10 +1054,10 @@ details[open] summary { margin-bottom: 6px; }
   // [name, short name for the picker, first and last row of the spreadsheet]
   const PERIODS = [
     ['Prehistory & Bronze Age', 'Bronze Age', 0, 2], ['Iron Age & Classical Greece', 'Iron Age', 3, 6],
-    ['Rome and Han China', 'Rome & Han', 7, 12], ['Late Antiquity', 'Late Antiquity', 13, 15],
+    ['Classical Antiquity', 'Classical Antiquity', 7, 12], ['Late Antiquity', 'Late Antiquity', 13, 15],
     ['Early Middle Ages', 'Early Middle Ages', 16, 19], ['High & Late Middle Ages', 'Middle Ages', 20, 23],
     ['Renaissance & Exploration', 'Renaissance', 24, 25], ['Science & Enlightenment', 'Enlightenment', 26, 28],
-    ['Revolutions & Industry', 'Industry', 29, 32], ['World Wars', 'World Wars', 33, 37],
+    ['Industrial Revolution', 'Industrial Revolution', 29, 32], ['World Wars', 'World Wars', 33, 37],
     ['Cold War', 'Cold War', 38, 41], ['Information Age', 'Today', 42, 45]];
   const WGROUPS = PERIODS.map(([name, short, f, l]) => ({ name, short, a: f, b: l + 1, lo: snaps[f].span[0], hi: snaps[l].span[1], hue: eraOf(f)[3], first: f, last: l }));
   // the periods of the slider's scale now: the world's, or the country's own
