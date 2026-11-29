@@ -75,7 +75,7 @@ wars.append({
      E("Battle of Ain Jalut", "battle", 35.37, 32.55, 1260, 1, "The Mamluks dealt the Mongols their first great defeat and saved Egypt.")]),
   S(1273, "1268 to 1279", "Kublai conquers the Song",
     "Kublai Khan, who founded the Yuan dynasty in 1271, besieged the twin river fortresses of Xiangyang and Fancheng for five years until Persian counterweight trebuchets broke them. Bayan then drove down the Yangtze to take the Song capital Lin'an in 1276, and the last Song loyalists were destroyed at sea off Yamen in 1279.",
-    [T(0, ["Mongol Empire", "Xixia", "Liao", "Kara Khitai Khaganate", "Goryeo", "Nan Chao", "Tibet"]),
+    [T(0, ["Mongol Empire", "Xixia", "Liao", "Kara Khitai Khaganate", "Goryeo", "Dali Kingdom", "Tibet"]),
      T(1, ["Song Empire"])],
     [F([[103.6, 30.7], [106.28, 30.0], [109.5, 31.2], [112.14, 32.04], [116.78, 32.58], [119.6, 33.6]], "Song defensive line, c. 1268")],
     [M(0, "Aju and Liu Zheng", "Siege of Xiangyang", [[116.4, 39.9], [114.3, 36.0], [113.0, 33.8], [112.14, 32.04]]),

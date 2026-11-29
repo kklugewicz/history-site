@@ -50,6 +50,8 @@ EQ = lambda g: transform(lambda x, y, z=None: (np.radians(x) * R, R * np.sin(np.
 
 # the page's own rule for which states the simplified map colours (index.html, classify)
 FAMOUS = re.compile(r'egypt|sumer|akkad|babylon|assyria|hittite|mycen|minoa|athen|sparta|greek|macedon|rom[ae]|carthag|phoenic|israel|juda|persia|maya|aztec|mexica|inca|olmec|harappa|indus|shang|zhou|qin|venice|venezia|genoa|papal|byzantine|kush|axum|aksum|mali|songhai|ghana|zimbabwe|khmer|champa|silla|goguryeo|baekje|japan|yamato|korea|joseon|goryeo|portugal|england|scotland|hungary|poland|bohemia|serbia|bulgaria|armenia|georgia|teotihuacan|zapotec|toltec|chim[uú]|moche|nazca|tiwanaku|wari|cahokia|ethiopia', re.I)
+# the Five Dynasties and Ten Kingdoms are small but are the whole of China in 907-979 (FAMOUS_FIVE in index.html)
+FAMOUS_FIVE = re.compile(r"^(later (liang|tang|jin|han|zhou|shu)|former shu|yang wu|southern (tang|han)|northern han|wuyue|ma chu|wuping|jingnan|qingyuan circuit|min|qi|yan|jin \(shatuo\)|dingnan \(tanguts\)|tĩnh hải|taebong|later baekje)$", re.I)
 NOT_STATE = re.compile(r'hunter|gatherer|forag|fich|fisher|farmers|pastoral|herder|cultures?\b|khoi|bant[ou]|aborigin|siberians', re.I)
 
 
@@ -71,7 +73,7 @@ def load_file(fn):
         if not NOT_STATE.search(g): by_region.setdefault(g_home[g][0], []).append(g)
     top = {g for gs in by_region.values() for g in sorted(gs, key=lambda g: -g_area[g])[:2 if modern else 3]}
     for ft in feats:
-        ft['major'] = bool(FAMOUS.search(ft['group']) or FAMOUS.search(ft['name']) or
+        ft['major'] = bool(FAMOUS.search(ft['group']) or FAMOUS.search(ft['name']) or FAMOUS_FIVE.search(ft['name']) or
                            (not NOT_STATE.search(ft['group']) and (g_area[ft['group']] >= min_km2 or ft['group'] in top)))
     return feats
 

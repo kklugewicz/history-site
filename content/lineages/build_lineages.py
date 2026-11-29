@@ -41,6 +41,8 @@ YEARS = [fy(f) for f in FILES]
 # the years a snapshot stands for: from its own year to the next one's
 def file_span(i): return (YEARS[i], YEARS[i + 1] - 1 if i + 1 < len(YEARS) else HI)
 FAMOUS = re.compile(r"egypt|sumer|akkad|babylon|assyria|hittite|mycen|minoa|athen|sparta|greek|macedon|rom[ae]|carthag|phoenic|israel|juda|persia|maya|aztec|mexica|inca|olmec|harappa|indus|shang|zhou|qin|venice|venezia|genoa|papal|byzantine|kush|axum|aksum|mali|songhai|ghana|zimbabwe|khmer|champa|silla|goguryeo|baekje|japan|yamato|korea|joseon|goryeo|portugal|england|scotland|hungary|poland|bohemia|serbia|bulgaria|armenia|georgia|teotihuacan|zapotec|toltec|chim[uú]|moche|nazca|tiwanaku|wari|cahokia|ethiopia", re.I)
+# the Five Dynasties and Ten Kingdoms are small but are the whole of China in 907-979 (FAMOUS_FIVE in index.html)
+FAMOUS_FIVE = re.compile(r"^(later (liang|tang|jin|han|zhou|shu)|former shu|yang wu|southern (tang|han)|northern han|wuyue|ma chu|wuping|jingnan|qingyuan circuit|min|qi|yan|jin \(shatuo\)|dingnan \(tanguts\)|tĩnh hải|taebong|later baekje)$", re.I)
 NOT_STATE = re.compile(r"hunter|gatherer|forag|fich|fisher|farmers|pastoral|herder|cultures?\b|khoi|bant[ou]|aborigin|siberians", re.I)
 R = 6371.0
 
@@ -77,7 +79,7 @@ for i, f in enumerate(FILES):
     top = {g for gs in by.values() for g in sorted(gs, key=lambda g: -gA[g])[:2 if modern else 3]}
     for r in rows:
         g = r['group']
-        r['major'] = bool(FAMOUS.search(g) or FAMOUS.search(r['name']) or
+        r['major'] = bool(FAMOUS.search(g) or FAMOUS.search(r['name']) or FAMOUS_FIVE.search(r['name']) or
                           (not NOT_STATE.search(g) and (gA[g] >= (10e3 if modern else 1.5e6) or g in top)))
         if i not in present[r['name']]: present[r['name']].append(i)
     snap.append(rows)

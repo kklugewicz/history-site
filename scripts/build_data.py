@@ -112,14 +112,19 @@ for i, c in enumerate(range(3, 49)):
 EXTRA_FILES = ['bc2000', 'bc1000', 'bc300', '1200', '1400', '1500', '1600', '1700', '1800', '1930']
 # border years between 1815 and 1878 that historical-basemaps lacks, built by scripts/build_midcentury.py from 1815 and 1878
 MID_FILES = ['1822', '1823', '1825', '1831', '1836', '1840', '1846', '1848', '1854', '1861', '1865', '1867', '1871']
-ALL_FILES = sorted(set(SNAP_FILES.values()) | set(EXTRA_FILES) | set(MID_FILES), key=lambda f: -int(f[2:]) if f.startswith('bc') else int(f))
+# border years between 900 and 1000 for China (the Five Dynasties and Ten Kingdoms), built by scripts/build_five_dynasties.py
+FIVE_DYNASTY_FILES = ['907', '916', '924', '926', '934', '937', '939', '947', '951', '952', '958', '960', '963', '965', '971',
+                      '976', '978', '979']
+ALL_FILES = sorted(set(SNAP_FILES.values()) | set(EXTRA_FILES) | set(MID_FILES) | set(FIVE_DYNASTY_FILES), key=lambda f: -int(f[2:]) if f.startswith('bc') else int(f))
 json.dump({'snapshots': snapshots, 'regions': list(REGIONS), 'borderFiles': ALL_FILES},
           open(os.path.join(OUT, 'timeline.json'), 'w'), ensure_ascii=False)
 
 # ---------- borders ----------
 # source names that are wrong for the snapshot (1930 labels the whole Soviet Union 'White Russia')
 RENAME = {('1930', 'White Russia'): 'USSR', ('1930', 'Chinese Warlords'): 'Republic of China',
-          ('1938', 'Chinese warlords'): 'Republic of China'}
+          ('1938', 'Chinese warlords'): 'Republic of China',
+          # Nanzhao gave way to the Dali kingdom in 937 (scripts/build_five_dynasties.py draws it from then)
+          ('1000', 'Nan Chao'): 'Dali Kingdom', ('1100', 'Nan Chao'): 'Dali Kingdom', ('1200', 'Nan Chao'): 'Dali Kingdom'}
 # overlord (SUBJECTO/PARTOF) names fixed per snapshot: typos, a feature listed as part of itself, and colonies filed
 # under a name the home state does not carry in that snapshot (None drops the overlord)
 PARENT_FIX = {
@@ -147,7 +152,7 @@ PARENT_FIX = {
 anchors = [(r, Point(p)) for r, ps in REGIONS.items() for p in ps]
 order = list(REGIONS)
 for f in ALL_FILES:
-    if f in MID_FILES: continue
+    if f in MID_FILES or f in FIVE_DYNASTY_FILES: continue
     d = json.load(open(os.path.join(GEO, 'world_%s.geojson' % f)))
     groups = {}
     for ft in d['features']:
