@@ -974,6 +974,8 @@ details[open] summary { margin-bottom: 6px; }
   // Before 1900 that is the three largest powers per region, huge empires and famous small ones; from 1900 every real state.
   const KM2_PER_SR = 6371 * 6371;
   const FAMOUS = /egypt|sumer|akkad|babylon|assyria|hittite|mycen|minoa|athen|sparta|greek|macedon|rom[ae]|carthag|phoenic|israel|juda|persia|maya|aztec|mexica|inca|olmec|harappa|indus|shang|zhou|qin|venice|venezia|genoa|papal|byzantine|kush|axum|aksum|mali|songhai|ghana|zimbabwe|khmer|champa|silla|goguryeo|baekje|japan|yamato|korea|joseon|goryeo|portugal|england|scotland|hungary|poland|bohemia|serbia|bulgaria|armenia|georgia|teotihuacan|zapotec|toltec|chim[uú]|moche|nazca|tiwanaku|wari|cahokia|ethiopia/i;
+  // the Five Dynasties and Ten Kingdoms (907 to 979) are small, but they are the whole story of China in those years
+  const FAMOUS_FIVE = /^(later (liang|tang|jin|han|zhou|shu)|former shu|yang wu|southern (tang|han)|northern han|wuyue|ma chu|wuping|jingnan|qingyuan circuit|min|qi|yan|jin \(shatuo\)|dingnan \(tanguts\)|tĩnh hải|taebong|later baekje)$/i;
   // archaeological cultures and ways of life ("Amazon hunter-gatherers", "Lusatian culture") are not civilizations
   const NOT_STATE = /hunter|gatherer|forag|fich|fisher|farmers|pastoral|herder|cultures?\b|khoi|bant[ou]|aborigin|siberians/i;
   function classify(fc, file) {
@@ -989,7 +991,7 @@ details[open] summary { margin-bottom: 6px; }
     const byRegion = {};
     for (const g in gArea) if (!NOT_STATE.test(g)) (byRegion[gHome[g][0]] ||= []).push(g);
     const top = new Set(Object.values(byRegion).flatMap(gs => gs.sort((a, b) => gArea[b] - gArea[a]).slice(0, modern ? 2 : 3)));
-    for (const f of fc.features) f.major = FAMOUS.test(f.group) || FAMOUS.test(f.properties.name) ||
+    for (const f of fc.features) f.major = FAMOUS.test(f.group) || FAMOUS.test(f.properties.name) || FAMOUS_FIVE.test(f.properties.name) ||
       (!NOT_STATE.test(f.group) && (gArea[f.group] >= minKm2 || top.has(f.group)));
     fc.byName = new Map();
     for (const f of fc.features) { const o = fc.byName.get(f.properties.name); if (!o || o.area < f.area) fc.byName.set(f.properties.name, f); }

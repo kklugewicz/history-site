@@ -385,7 +385,7 @@ P('Kūkai', 'Founder of Shingon Buddhism', (774, 835), 3, 'faith',
   G(804, 806, 'Studies in China', 'nara', 'changan', 'kyoto'), G(816, 835, 'Mount Kōya', 'mount_koya'))
 P('Wang Geon', 'Founder of Goryeo', (877, 943), 3, 'rule',
   'Reunited Korea under the Goryeo dynasty, which gave Korea its name.',
-  R(918, 943, 'King of Goryeo', 'Korea', at='kaesong'), wiki='Taejo of Goryeo')
+  R(918, 943, 'King of Goryeo', 'Goryeo', 'Korea', at='kaesong'), wiki='Taejo of Goryeo')
 P('Emperor Taizu of Song', 'Founder of the Song dynasty', (927, 976), 2, 'rule',
   'General Zhao Kuangyin, who seized the throne and reunited China under scholar-officials instead of generals.',
   R(960, 976, 'Emperor of Song', 'Song Empire', at='kaifeng'))
