@@ -105,6 +105,73 @@ story('avicenna', 'The boy genius of Bukhara whose medical book was used for 600
            img='Avicenna Mausoleum', cap='His tomb at Hamadan in Iran'),
 )
 
+story('alfred-the-great', 'The youngest son who was never meant to be king, hid from the Vikings in a marsh, and saved England.',
+    life('The youngest son',
+         'Alfred was born in 849 at Wantage, in the kingdom of Wessex in the south of England. He was the youngest of five '
+         'sons of King Æthelwulf, so nobody expected him to rule. England was then several kingdoms: Wessex, Mercia, '
+         'Northumbria and East Anglia.',
+         img='Wantage', cap='Wantage, where he was born', y=849, at='wantage'),
+    tale('The book of poems',
+         'His friend and first biographer, the Welsh monk Asser, tells how their mother showed her sons a beautiful book of '
+         'English poems, and promised it to whichever of them could learn it first. Alfred could not yet read, but he had a '
+         'teacher read it to him over and over, then recited it to her, and won the book.',
+         y=852, at='wantage'),
+    tale('Two journeys to Rome',
+         'At just four years old he was sent to Rome, where Pope Leo IV received him as an honoured son. Two years later he '
+         'went again with his father and stayed a year. On the way home his father, a widower in his fifties, married a '
+         'Frankish princess of about 12.',
+         img='Pope Leo IV', y=853, at='rome'),
+    life('The Great Heathen Army',
+         'In 865 a huge Viking army landed in England. It took York, then killed the king of East Anglia. In 871 it attacked '
+         'Wessex. Alfred and his brother, King Æthelred, fought nine battles in a year. At Ashdown, Asser says, Alfred '
+         'charged uphill "like a wild boar" while his brother was still at Mass. In April Æthelred died, and Alfred, 21, was '
+         'king.',
+         img='Great Heathen Army', y=871, at=(-1.45, 51.55), where='Ashdown'),
+    life('King of a beaten land',
+         'For years he paid the Vikings to leave, and they kept coming back. On Twelfth Night in January 878 their leader '
+         'Guthrum fell on Alfred\'s winter quarters at Chippenham in a surprise attack. Most of Wessex gave in. Alfred fled '
+         'with a few men into the marshes of Somerset.',
+         img='Guthrum', y=878, at='chippenham'),
+    tale('The burnt cakes',
+         'A legend first written down a century later says that, hiding in disguise, he sheltered in a herdsman\'s hut. '
+         'The wife asked him to watch her loaves baking by the fire. Lost in thought about his kingdom, he let them burn, '
+         'and she scolded him, not knowing he was the king.',
+         img='Athelney', cap='The Isle of Athelney, his hideout in the marsh', y=878, at='athelney'),
+    win('Edington',
+        'From the island of Athelney he raided the Vikings and sent word through Wessex. In May 878 the men of Somerset, '
+        'Wiltshire and Hampshire met him at Egbert\'s Stone, and at Edington he crushed Guthrum\'s army. Guthrum agreed to be '
+        'baptised, with Alfred as his godfather, and England was split: the Danes ruled the east, the Danelaw.',
+        img='Battle of Edington', y=878, at='edington'),
+    made('The burhs',
+         'He ringed Wessex with about 30 fortified towns, the burhs, so that no one lived more than a day\'s march from one. '
+         'Each had walls and a garrison paid for by the land around it. He split the army so half was always ready, and '
+         'built new, bigger warships.',
+         'When a new Viking army came in 892, it could not break Wessex and gave up. Many burhs grew into towns that keep '
+         'their street plans today, such as Winchester, Oxford and Wallingford.',
+         img='Burghal Hidage', y=885, at='winchester'),
+    win('London',
+        'In 886 he took London, then a half-empty ruin inside the old Roman walls, rebuilt it and gave it to the ruler of '
+        'Mercia, who married his daughter Æthelflæd. The Anglo-Saxon Chronicle says that "all the English people not under '
+        'the Danes" accepted him as their king. He began to call himself king of the Anglo-Saxons.',
+        img='London Wall', cap='Part of the Roman wall of London', y=886, at='london'),
+    work('Books in English',
+         'He mourned that hardly anyone south of the Humber could still read Latin. So, near 40, he learned it himself, and '
+         'with his scholars turned the books "most needful for all men to know" into English. He wrote down a law code, and '
+         'the Anglo-Saxon Chronicle, a year-by-year history of the English, was begun in his reign.',
+         img='Anglo-Saxon Chronicle', y=890, at='winchester'),
+    work('The Alfred Jewel',
+         'In 1693 a farmer near Athelney dug up a jewel of gold and enamel, a man\'s face under clear crystal. Around it run '
+         'the words "Ælfred mec heht gewyrcan": Alfred ordered me to be made. It may be the handle of a pointer for following '
+         'the lines of a book, like those he sent to every bishop.',
+         img='Alfred Jewel', y=890, at='athelney'),
+    legacy('Alfred died in 899 and was buried at Winchester. He is the only English king called "the Great". His son and '
+           'his daughter won back the Danelaw, and his grandson Æthelstan became the first king of all England.',
+           'Beat the Vikings at Edington and saved Wessex',
+           'Built a ring of fortified towns, the burhs',
+           'Brought books and the law into English',
+           'Laid the foundations of the Kingdom of England'),
+)
+
 story('william-the-conqueror', 'The Duke of Normandy who won England at the Battle of Hastings in 1066.',
     life('William the Bastard',
          "William was born around 1028 at Falaise in Normandy, son of Duke Robert and Herleva, a tanner's daughter. "

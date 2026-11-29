@@ -63,7 +63,9 @@ FIXES = {
     # Voltaire's home beside Geneva, was French
     # Brunswick and Wolfenbüttel, the duchy of Brunswick (Gauss's home town), drawn in Hanover
     '1715': [((27.8, 59.0, 31.6, 60.8), 'Sweden', 'Tsardom of Muscovy'), ((5.9, 46.22, 6.2, 46.35), 'Sardinia-Piedmont', 'France'),
-             (BRUNSWICK, 'Hanover', 'Brunswick')],
+             (BRUNSWICK, 'Hanover', 'Brunswick'),
+             # Rheinsberg, Frederick the Great's castle as crown prince, in Brandenburg, not Lübeck
+             ((12.6, 52.95, 13.2, 53.25), 'Lübeck', 'Brandenburg')],
     # Belgium (Marx in Brussels, Waterloo) was never the Austrian Empire's, and Strasbourg was French (Pasteur)
     '1815': [((2.5, 49.4, 6.5, 51.55), 'Austrian Empire', 'Belgium'), ((7.6, 48.4, 7.85, 48.7), 'Baden', 'France')],
     # Gallipoli was Ottoman (Mustafa Kemal's battle)
@@ -79,6 +81,9 @@ FIXES = {
     'bc1': [((-6.0, 50.0, 2.0, 55.0), None, 'Roman Empire')],
     # Iceland, settled from 874, with its own Althing from 930 (Leif Erikson's birthplace)
     '900': [((-25.0, 63.0, -13.0, 67.0), None, 'Icelandic Commonwealth')],
+    # Wessex south of the Thames: Wantage, Wiltshire and Somerset (Alfred the Great's birthplace, Chippenham, Athelney and
+    # Edington), drawn in Mercia
+    '800': [((-3.7, 50.5, -1.25, 51.62), 'Mercia', 'Wessex')],
     # Saint-Domingue, Toussaint Louverture's Haiti, drawn as no state until 1815
     # and the Electorate of Hanover labelled Mecklenburg-Strelitz in 1783 and 1800, its Brunswick with it
     '1783': [(HAITI, None, 'Haiti'), (BRUNSWICK, 'Mecklenburg-Strelitz', 'Brunswick')],

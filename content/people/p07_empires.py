@@ -76,9 +76,14 @@ P('Florence Nightingale', 'Founder of modern nursing', (1820, 1910), 2, 'reform 
 P('Leo Tolstoy', 'Russian novelist', (1828, 1910), 2, 'art faith',
   'Wrote War and Peace and Anna Karenina, then preached a radical Christianity of peace.',
   G(1854, 1855, 'Siege of Sevastopol', (33.52, 44.6)), G(1856, 1910, 'Yasnaya Polyana', (37.53, 54.08)))
-P('Fyodor Dostoevsky', 'Russian novelist', (1821, 1881), 3, 'art',
+P('Fyodor Dostoevsky', 'Russian novelist', (1821, 1881), 2, 'art faith',
   'Faced a mock execution and Siberian prison, then wrote Crime and Punishment and The Brothers Karamazov.',
-  G(1850, 1854, 'Prison camp at Omsk', (73.37, 54.98)), G(1859, 1881, 'St Petersburg', 'st_petersburg'))
+  G(1821, 1837, 'Childhood in Moscow', 'moscow'), G(1838, 1849, 'Engineering school, then first novels', 'st_petersburg'),
+  G(1850, 1854, 'Prison camp at Omsk', ('st_petersburg', 1850.0), ('omsk', 1850.05), ('omsk', 1854.1)),
+  G(1854, 1859, 'Soldier in exile at Semipalatinsk', 'semipalatinsk'), G(1859, 1866, 'Back in St Petersburg', 'st_petersburg'),
+  G(1867, 1871, 'Abroad, fleeing his debts', ('dresden', 1867.3), ('baden_baden', 1867.55), ('geneva', 1867.7), ('geneva', 1868.4),
+    ('florence', 1868.9), ('florence', 1869.6), ('dresden', 1869.7), ('dresden', 1871.5)),
+  G(1871, 1881, 'St Petersburg, summers at Staraya Russa', 'st_petersburg'))
 P('Alexander II of Russia', 'Emperor of Russia', (1818, 1881), 2, 'rule reform',
   "The 'Tsar Liberator' who freed 23 million serfs in 1861 and was blown up by revolutionaries.",
   R(1855, 1881, 'Emperor of Russia', *RUS, at='st_petersburg'))

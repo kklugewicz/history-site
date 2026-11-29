@@ -171,7 +171,10 @@ P('Alcuin', 'English scholar', (735, 804), 3, 'mind',
   G(782, 795, 'Scholar at Aachen', 'aachen'), G(796, 804, 'Abbot of Tours', 'tours'))
 P('Alfred the Great', 'King of Wessex', (849, 899), 2, 'rule war',
   'Held off the Vikings from a marsh at Athelney, beat them at Edington and laid the foundations of England.',
-  G(878, 878, 'Athelney and Edington', 'winchester', (-2.93, 51.06), (-2.1, 51.27)),
+  G(849, 852, 'Childhood at Wantage', 'wantage'),
+  G(853, 856, 'Two journeys to Rome as a boy', ('wantage', 853.2), ('rome', 853.6), ('winchester', 854.3), ('rome', 855.6), ('winchester', 856.8)),
+  G(857, 870, 'Youth at the court of Wessex', 'winchester'),
+  G(878, 878, 'Athelney and Edington', ('chippenham', 878.0), ('athelney', 878.1), ('athelney', 878.3), ('edington', 878.4), ('chippenham', 878.5)),
   R(871, 899, 'King of Wessex', 'Wessex', at='winchester'))
 P('Rollo', 'First ruler of Normandy', (846, 930), 3, 'war rule',
   "Viking leader granted Normandy by the French king in 911; William the Conqueror's ancestor.",

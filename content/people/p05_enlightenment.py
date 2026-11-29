@@ -167,6 +167,8 @@ P('Leonhard Euler', 'Swiss mathematician', (1707, 1783), 2, 'mind',
   G(1741, 1766, "Frederick the Great's Academy in Berlin", 'berlin'), G(1766, 1783, 'Back in St Petersburg, nearly blind', 'st_petersburg'))
 P('Frederick the Great', 'King of Prussia', (1712, 1786), 1, 'rule war',
   'Flute-playing philosopher king and brilliant general who made Prussia a great power.',
+  G(1712, 1729, 'Youth at the Berlin court', 'berlin'), G(1730, 1731, 'Prisoner, then clerk, at Küstrin', 'kustrin'),
+  G(1732, 1735, 'Colonel of a regiment at Neuruppin', 'neuruppin'), G(1736, 1739, 'Books and music at Rheinsberg', 'rheinsberg'),
   R(1740, 1786, 'King of Prussia', 'Prussia', at='potsdam'))
 P('Maria Theresa', 'Habsburg empress', (1717, 1780), 2, 'rule reform',
   'Fought off Prussia and half of Europe to keep her inheritance, and reformed schools and the army; mother of 16.',

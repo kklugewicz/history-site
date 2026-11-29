@@ -26,7 +26,9 @@ Albert Einstein
 Albert, Prince Consort
 Albertus Magnus
 Alexander Mosaic
+Alexander Pushkin
 Alexei Petrovich, Tsarevich of Russia
+Alfred Jewel
 Algiers
 Algorithm
 Alhambra
@@ -40,6 +42,8 @@ An Lushan rebellion
 Analects
 Anaxagoras
 Ancient Agora of Athens
+Anglo-Saxon Chronicle
+Anna Dostoevskaya
 Anna Karenina
 Anne Boleyn
 Anne Frank House
@@ -67,6 +71,7 @@ Assassination of Julius Caesar
 Assembly line
 Assisi
 Atahualpa
+Athelney
 Athenian democracy
 Atlantic Ocean
 Attack on Pearl Harbor
@@ -95,13 +100,16 @@ Battle of Boyacá
 Battle of Cajamarca
 Battle of Cannae
 Battle of Dien Bien Phu
+Battle of Edington
 Battle of Gaugamela
 Battle of Hastings
 Battle of Hattin
 Battle of Kadesh
+Battle of Kunersdorf
 Battle of Königgrätz
 Battle of Lake Trasimene
 Battle of Lepanto
+Battle of Leuthen
 Battle of Mactan
 Battle of Marathon
 Battle of Mohács
@@ -152,6 +160,7 @@ Bucephalus
 Budapest
 Buddhas of Bamiyan
 Bukhara
+Burghal Hidage
 Burning bush
 Burning of books and burying of scholars
 Byzantine Empire
@@ -241,6 +250,7 @@ Declaration of Independence (painting)
 Declaration of the Rights of Man and of the Citizen
 Delft
 Delhi Durbar
+Demons (Dostoevsky novel)
 Dendera Temple complex
 Denial of Peter
 Dental plaque
@@ -373,6 +383,7 @@ Gran Colombia
 Grand Embassy of Peter the Great
 Great Comet of 1577
 Great Depression
+Great Heathen Army
 Great Mosque of Kufa
 Great Plague of London
 Great Pyramid of Giza
@@ -386,6 +397,7 @@ Gupta Empire
 Guqin
 Gur-e-Amir
 Gutenberg Bible
+Guthrum
 Gwanghwamun Plaza
 Göttingen Observatory
 HD-4
@@ -469,6 +481,7 @@ Jerónimos Monastery
 Jesus walking on water
 Jing Ke
 Johann Bernoulli
+Johann Sebastian Bach
 John Hawkins
 Joseph Haydn
 Journey to the West
@@ -527,6 +540,7 @@ Lightning rod
 Lima
 Lincoln–Douglas debates
 Lion Capital of Ashoka
+London Wall
 Long March
 Longmen Grottoes
 Longwood House
@@ -599,6 +613,7 @@ Monte Sacro (Rome)
 Montgomery bus boycott
 Monticello
 Mortuary Temple of Hatshepsut
+Moscow
 Moscow Kremlin
 Motor Torpedo Boat PT-109
 Mount Nebo
@@ -623,6 +638,7 @@ Newton (Blake)
 Newtonian telescope
 Night Attack at Târgoviște
 Nikkō Tōshō-gū
+Nikolay Nekrasov
 Nile
 Ninety-five Theses
 Nobel Prize
@@ -635,6 +651,7 @@ October Revolution
 Okazaki Castle
 Olaf Tryggvason
 Oliver Twist
+Omsk
 On the Origin of Species
 One Thousand and One Nights
 Onon River
@@ -672,6 +689,7 @@ Perspective (graphical)
 Peter III of Russia
 Peter the Great
 Petites Curies
+Petrashevsky Circle
 Philippines
 Philosophiæ Naturalis Principia Mathematica
 Phonograph
@@ -690,6 +708,7 @@ Plymouth Hoe
 Poker
 Poor Richard's Almanack
 Pope Leo III
+Pope Leo IV
 Portrait of Antoine-Laurent Lavoisier and his Wife
 Potala Palace
 Potato
@@ -722,11 +741,13 @@ Reims Cathedral
 Rembrandt House Museum
 Republic (Plato)
 Resurrection of Jesus
+Rheinsberg Palace
 Richard I of England
 Rihla
 Robben Island
 Robert Dudley, 1st Earl of Leicester
 Roccasecca
+Rodion Raskolnikov
 Roman Forum
 Roman cavalry
 Romeo and Juliet
@@ -765,6 +786,7 @@ Self-portraits by Rembrandt
 Selimiye Barracks
 Selimiye Mosque
 Selma to Montgomery marches
+Semey
 Sermon on the Mount
 Seven Bridges of Königsberg
 Seven Years' War
@@ -840,6 +862,7 @@ The Art of War
 The Banquet of Cleopatra (Tiepolo)
 The Baptism of Christ (Verrocchio and Leonardo)
 The Birth of Venus
+The Brothers Karamazov
 The Canon of Medicine
 The Cavern Club
 The Clouds
@@ -852,6 +875,7 @@ The Diary of a Young Girl
 The Flying Dutchman (opera)
 The Guide for the Perplexed
 The Hunchback of Notre-Dame
+The Idiot
 The Interpretation of Dreams
 The Kingdom of God Is Within You
 The Last Judgment (Michelangelo)
@@ -940,6 +964,7 @@ Vitruvian Man
 Vostok 1
 Walls of Constantinople
 Walter Reed Army Medical Center
+Wantage
 War and Peace
 War of the Spanish Succession
 Wardenclyffe Tower
