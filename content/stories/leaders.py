@@ -69,6 +69,7 @@ L('ali', 'rule', 'me', 656, 'Fourth caliph', 'Cousin of Muhammad, and the first 
 L('wu-zetian', 'rule', 'as', 690, 'Empress of China', 'The only woman to rule China as emperor in her own name')
 L('harun-al-rashid', 'rule', 'me', 786, 'Abbasid caliph', "Baghdad's golden age, the court of the Arabian Nights")
 L('charlemagne', 'rule conq', 'eu', 800, 'King of the Franks', 'Crowned emperor of the West; united much of Europe')
+L('alfred-the-great', 'rule gen', 'eu', 878, 'King of Wessex', 'Beat the Vikings and laid the foundations of England')
 L('william-the-conqueror', 'rule conq', 'eu', 1066, 'Duke of Normandy, King of England', 'Won England at the Battle of Hastings')
 L('saladin', 'rule gen', 'me af', 1187, 'Sultan of Egypt and Syria', 'Took Jerusalem back from the Crusaders')
 L('genghis-khan', 'rule conq', 'as', 1206, 'Founder of the Mongol Empire', 'United the Mongols, then conquered half of Asia')

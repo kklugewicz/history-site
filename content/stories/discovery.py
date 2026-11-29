@@ -101,6 +101,7 @@ D('charles-darwin', 'sci', 1859, 'Naturalist', 'On the Origin of Species: evolut
 D('victor-hugo', 'art', 1862, 'Novelist and poet', 'Les Misérables')
 D('louis-pasteur', 'sci', 1862, 'Chemist and microbiologist', 'Germs cause disease; pasteurisation and vaccines')
 D('gregor-mendel', 'sci', 1865, 'Monk and scientist', 'The laws of heredity, from pea plants')
+D('fyodor-dostoevsky', 'art', 1866, 'Novelist', 'Crime and Punishment and The Brothers Karamazov')
 D('leo-tolstoy', 'art', 1869, 'Novelist', 'War and Peace and Anna Karenina')
 D('dmitri-mendeleev', 'sci', 1869, 'Chemist', 'The periodic table of the elements')
 D('claude-monet', 'art', 1872, 'Painter', 'Impression, Sunrise, and the Water Lilies')

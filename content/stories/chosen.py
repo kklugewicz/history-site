@@ -1,11 +1,11 @@
-"""The people who get a story (203): everyone of rank 1, and the scientists, inventors, artists, writers, thinkers,
+"""The people who get a story (205): everyone of rank 1, and the scientists, inventors, artists, writers, thinkers,
 explorers and leaders whose lives are told most often. build_stories.py checks that each has exactly one story."""
 
 CHOSEN = """
 sargon-of-akkad hammurabi ramesses-ii cyrus-the-great darius-i cleopatra pericles socrates plato aristotle
 alexander-the-great hannibal pompey julius-caesar mark-antony augustus gautama-buddha ashoka confucius qin-shi-huang
 jesus paul-the-apostle marcus-aurelius constantine-the-great augustine-of-hippo attila justinian-i muhammad ali saladin
-charlemagne william-the-conqueror marco-polo genghis-khan kublai-khan mansa-musa ibn-battuta timur zheng-he joan-of-arc
+charlemagne alfred-the-great william-the-conqueror marco-polo genghis-khan kublai-khan mansa-musa ibn-battuta timur zheng-he joan-of-arc
 johannes-gutenberg mehmed-ii isabella-i-of-castile christopher-columbus vasco-da-gama leonardo-da-vinci michelangelo
 nicolaus-copernicus martin-luther hernan-cortes ferdinand-magellan charles-v-holy-roman-emperor suleiman-the-magnificent
 francisco-pizarro henry-viii akbar philip-ii-of-spain elizabeth-i william-shakespeare galileo-galilei oliver-cromwell
@@ -23,7 +23,7 @@ sigmund-freud j-robert-oppenheimer john-von-neumann alan-turing tim-berners-lee 
 
 johann-sebastian-bach richard-wagner the-beatles raphael sandro-botticelli rembrandt johannes-vermeer vincent-van-gogh
 claude-monet pablo-picasso filippo-brunelleschi mimar-sinan dante-alighieri miguel-de-cervantes
-johann-wolfgang-von-goethe leo-tolstoy charles-dickens victor-hugo murasaki-shikibu rumi li-bai rabindranath-tagore
+johann-wolfgang-von-goethe leo-tolstoy fyodor-dostoevsky charles-dickens victor-hugo murasaki-shikibu rumi li-bai rabindranath-tagore
 anne-frank shah-jahan
 
 moses laozi sun-tzu saint-peter thomas-aquinas francis-of-assisi maimonides niccolo-machiavelli john-calvin guru-nanak

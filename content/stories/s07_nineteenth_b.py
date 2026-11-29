@@ -116,6 +116,72 @@ story('leo-tolstoy', 'The count who wrote War and Peace, then tried to live like
            'Inspired Gandhi'),
 )
 
+story('fyodor-dostoevsky', 'Reprieved before a firing squad, he survived Siberia and wrote novels that look into the darkest corners of the soul.',
+    life("A doctor's son in Moscow",
+         'Fyodor Dostoevsky was born in Moscow in 1821, in the grounds of a hospital for the poor where his father was a '
+         'doctor. He grew up among the patients and loved books and Russian tales. When he was 15 his mother died, and his '
+         'father sent him to the army engineering school in St Petersburg.',
+         img='Moscow', y=1821, at='moscow'),
+    win('Poor Folk',
+        'He quit his job as an army draughtsman to write. His first novel, Poor Folk, is told in letters between a poor '
+        'clerk and a girl he loves. The poet Nekrasov read it through the night, and at four in the morning ran to wake '
+        'its author: a new Gogol had appeared. It made him famous at 24.',
+        img='Nikolay Nekrasov', cap='The poet Nekrasov, who woke him before dawn', y=1846, at='st_petersburg'),
+    tale('Before the firing squad',
+         'In 1849 he was arrested for joining a circle that read banned writings. On 22 December, after eight months in a '
+         'fortress, he and his friends were led out into a square in the snow and sentenced to death. The first three were '
+         'tied to posts with hoods over their heads. Then a rider galloped up with the tsar\'s pardon. The whole execution '
+         'had been staged.',
+         img='Petrashevsky Circle', y=1849, at='st_petersburg'),
+    life('The House of the Dead',
+         'Instead he was taken in chains by sleigh to a prison camp at Omsk in Siberia, for four years of hard labour among '
+         'murderers and thieves, sleeping on bare boards. The only book allowed was a New Testament, given to him on the way. '
+         'There his first epileptic fits began. He later told of it all in a novel, The House of the Dead.',
+         img='Omsk', y=1850, at='omsk'),
+    life('A soldier on the steppe',
+         'After prison he served five more years as a private soldier at Semipalatinsk, a fort on the Kazakh steppe. There '
+         'he fell in love with Maria Isaeva, a sick young widow, and married her in 1857. Only in 1859, ten years after his '
+         'arrest, was he allowed back to St Petersburg.',
+         img='Semey', cap='Semey, once Semipalatinsk', y=1857, at='semipalatinsk'),
+    tale('A novel in 26 days',
+         'Deep in debt, he signed a cruel contract: if he did not hand in a new novel by 1 November 1866, the publisher '
+         'could print all his works for free for nine years. With a month left, he hired a young stenographer, Anna Snitkina, '
+         'and dictated The Gambler to her in 26 days. He made the deadline, and the next year he married her.',
+         img='Anna Dostoevskaya', y=1866, at='st_petersburg'),
+    work('Crime and Punishment',
+         'The same year came Crime and Punishment. Raskolnikov, a poor student in St Petersburg, murders an old pawnbroker '
+         'with an axe to prove he is an extraordinary man, above the rules of others. But his guilt tears him apart, until '
+         'Sonya, a girl driven to the streets by poverty, leads him to confess.',
+         img='Rodion Raskolnikov', cap='Raskolnikov, in an early drawing', y=1866, at='st_petersburg'),
+    life('Roulette and grief',
+         'To escape his creditors he and Anna spent four years abroad. In Baden-Baden he lost everything at roulette, even '
+         'pawning her wedding ring. In Geneva their first child, Sonya, died at three months old. In Florence he finished '
+         'The Idiot, about a good and innocent prince who cannot survive in a selfish world. In 1871 he gambled for the last '
+         'time.',
+         img='The Idiot', y=1868, at='geneva'),
+    life('Home with Anna',
+         'Back in St Petersburg, Anna took over the money and published his books herself, and slowly paid off his debts. '
+         'He wrote Demons, about young revolutionaries who murder one of their own, and spent summers writing at Staraya '
+         'Russa, near Novgorod. In 1878 their three-year-old son Alyosha died of an epileptic fit.',
+         img='Demons (Dostoevsky novel)', y=1872, at='st_petersburg'),
+    work('The Brothers Karamazov',
+         'His last novel tells of a cruel father murdered, and his three sons: passionate Dmitri, doubting Ivan and gentle '
+         'Alyosha, named for the son he lost. In its most famous chapter, The Grand Inquisitor, Ivan imagines Christ coming '
+         'back and being arrested by the Church. It asks why God allows suffering, and gives no easy answer.',
+         img='The Brothers Karamazov', y=1880, at='staraya_russa'),
+    tale('The Pushkin speech',
+         'In June 1880, at the unveiling of a statue of the poet Pushkin in Moscow, he gave a speech on Russia\'s mission to '
+         'unite humanity. The hall went wild: strangers wept and embraced, and a student fainted at his feet. Seven months '
+         'later he died in St Petersburg, and tens of thousands followed his coffin.',
+         img='Alexander Pushkin', cap='Pushkin, the poet he honoured', y=1880, at='moscow'),
+    legacy('Dostoevsky wrote about guilt, faith, freedom and suffering from inside his characters\' minds. Nietzsche called '
+           'him the only psychologist he had anything to learn from, and Einstein said Dostoevsky gave him more than any '
+           'scientist, "more than Gauss".',
+           'Survived a mock execution and a Siberian prison camp',
+           'Wrote Crime and Punishment and The Brothers Karamazov',
+           'Explored the human mind long before psychology'),
+)
+
 story('dmitri-mendeleev', 'The Siberian chemist who arranged the elements in the periodic table, and left gaps for new ones.',
     life('A boy from Siberia',
          'Dmitri Mendeleev was born in 1834 near Tobolsk, in Siberia, the youngest of at least 14 children. His father, a '

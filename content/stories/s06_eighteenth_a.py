@@ -146,30 +146,51 @@ story('frederick-the-great', 'The flute-playing soldier king who made Prussia a 
     tale('The escape',
          'At 18 he tried to run away to England with his friend Hans von Katte. They were caught. His father made Frederick '
          'watch from a prison window as Katte was beheaded.',
-         img='Hans Hermann von Katte', y=1730, at=(14.62, 52.57), where='Küstrin'),
+         img='Hans Hermann von Katte', y=1730, at='kustrin', where='Küstrin'),
+    life('Rheinsberg',
+         'Forgiven at last, he worked as a clerk, commanded a regiment, and obeyed his father by marrying a princess he '
+         'never loved. At the little castle of Rheinsberg he spent what he called his happiest years, reading, playing '
+         'music, and writing to Voltaire. He wrote a book against Machiavelli, saying a king must serve his people.',
+         img='Rheinsberg Palace', y=1736, at='rheinsberg'),
     win('Seizing Silesia',
-        'He became king in 1740, and within months marched into the rich Austrian province of Silesia and took it. He '
-        'spent most of the next 23 years at war to keep it.',
-        img='Silesian Wars', y=1740),
-    win('Against the world',
-        "In the Seven Years' War Prussia fought Austria, France and Russia at once, and Russian troops even took Berlin. "
-        'Frederick, close to despair, was saved when the Russian empress died and her successor, a fan of his, made '
-        'peace. Prussia kept Silesia.',
-        img="Seven Years' War", y=1762),
+        'He became king in 1740, aged 28. Within days he banned torture and said that in his lands "everyone must be saved '
+        'in his own way". Within months he marched into Silesia, a rich province of Austria, and took it from its young '
+        'queen, Maria Theresa. He spent most of the next 23 years at war to keep it.',
+        img='Silesian Wars', y=1740, at=(17.03, 51.11), where='Breslau'),
     work('Sanssouci',
          'At Potsdam he built a small summer palace, Sanssouci, "without worries". There he played the flute in evening '
          'concerts, wrote more than 100 flute sonatas, and invited Voltaire to stay. They quarrelled after three years.',
          img='Sanssouci', y=1747, at='potsdam'),
+    tale("The King's theme",
+         'In 1747 the old composer Johann Sebastian Bach came to Potsdam. Frederick played him a long, tricky tune and asked '
+         'him to make a fugue of it on the spot. Bach did, in three parts. At home he wrote a whole set of pieces on the '
+         'King\'s theme, The Musical Offering, and sent it to him.',
+         img='Johann Sebastian Bach', cap='Johann Sebastian Bach', y=1747, at='potsdam'),
     tale('The potato king',
          'He wanted his peasants to grow potatoes, but they would not. A story says he planted a royal potato field and had '
          'it guarded, so that people thought the potatoes must be precious, and stole them to plant. People still leave '
          'potatoes on his grave.',
          img='Potato', y=1756, at='potsdam'),
-    win('First servant of the state',
-        'He called himself "the first servant of the state". He banned torture, let everyone worship as they wished, '
-        '"for everyone must be saved in his own way", and started schools. He died in 1786 and asked to be buried beside '
-        'his dogs.',
-        y=1786, at='potsdam'),
+    win('Rossbach and Leuthen',
+        "In the Seven Years' War Prussia faced Austria, France and Russia at once. In November 1757 at Rossbach he routed a "
+        'French army twice his size in 90 minutes. A month later at Leuthen, 35,000 Prussians beat 65,000 Austrians by '
+        'striking one end of their line. Napoleon called it a masterpiece.',
+        img='Battle of Leuthen', y=1757, at=(16.75, 51.1), where='Leuthen'),
+    life('All is lost',
+         'In 1759 at Kunersdorf the Russians and Austrians smashed his army. Of 50,000 men he had about 3,000 left that '
+         'night. "All is lost," he wrote; he carried poison to take if he was captured. The next year Russian troops even '
+         'held Berlin for a few days.',
+         img='Battle of Kunersdorf', y=1759, at=(14.63, 52.36), where='Kunersdorf'),
+    win('The miracle',
+        'Then, in January 1762, the Russian empress died. Her heir, Peter III, adored Frederick, and made peace at once. '
+        'Frederick called it the miracle of the House of Brandenburg. In 1763 the war ended with Prussia still holding '
+        'Silesia, and he rode home to rebuild his ruined land.',
+        img="Seven Years' War", y=1762),
+    life('Old Fritz',
+         'Thin, stooped and snuff-stained, "Old Fritz" called himself "the first servant of the state" and worked from dawn. '
+         'In 1772 he took a slice of Poland, joining his lands together. He died in his armchair at Sanssouci in 1786, and '
+         'asked to be buried beside his dogs. That wish came true only in 1991.',
+         y=1786, at='potsdam'),
     legacy('Frederick turned Prussia into a great power, the core of the later German Empire, and became the model of an '
            '"enlightened" ruler: a philosopher king with absolute power.',
            'Made Prussia a great European power',
