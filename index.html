@@ -260,6 +260,27 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
 .when { display: flex; flex-direction: column; gap: 3px; padding: 6px 14px 8px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); backdrop-filter: blur(3px); min-width: 168px; }
 .when .y { font-family: var(--f-display); font-size: clamp(34px, 4vw, 50px); line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums; }
 .when .y small { font-size: .4em; margin-left: .2em; letter-spacing: .08em; color: var(--ink-soft); }
+/* the year is a button: click it (or just start typing) to type a year and go there */
+#yNum, #tlYear { cursor: pointer; border-radius: 6px; }
+#yNum:hover, #tlYear:hover { color: var(--accent); }
+#yNum:focus-visible, #tlYear:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ygo { display: inline-block; width: .34em; height: .34em; margin-left: .3em; vertical-align: .55em; color: var(--ink-soft); opacity: .55; }
+#yNum:hover .ygo, #yNum:focus-visible .ygo, #yNum[aria-expanded="true"] .ygo { opacity: 1; color: var(--accent); }
+.yjump { position: fixed; z-index: 40; width: 300px; max-width: calc(100vw - 20px); box-sizing: border-box; padding: 10px 12px 11px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 30px rgba(40,28,12,.25); }
+.yjump[hidden] { display: none; }
+.yjump label { display: block; margin-bottom: 7px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.yj-row { display: flex; gap: 6px; align-items: stretch; }
+.yj-row input { flex: 1; min-width: 0; width: 0; box-sizing: border-box; padding: 4px 10px; font-family: var(--f-display); font-size: 28px; line-height: 1.15;
+  font-variant-numeric: lining-nums; color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); border: 1px solid var(--line); border-radius: 8px; }
+.yj-row input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.yj-era { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.yj-era button { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--ink-soft); }
+.yj-era button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.yj-go { flex: none; padding: 0 14px; border-radius: 8px; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; box-shadow: none; }
+.yj-foot { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--ink-soft); }
+.yj-foot button { flex: none; padding: 3px 10px; font-size: 12.5px; box-shadow: none; border-radius: 99px; }
+.yj-msg.err { color: var(--accent); font-weight: 600; }
 .when .age { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .when .sub { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
 .tabs { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 3px; box-shadow: var(--shadow); }
@@ -416,6 +437,8 @@ details[open] summary { margin-bottom: 6px; }
   .tl-year { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; color: var(--ink-soft); }
   .tl-year b { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums; }
   .tl-year .ad { font-size: 12px; letter-spacing: .08em; }
+  .tl-year .ygo { width: 11px; height: 11px; margin-left: -2px; vertical-align: 0; opacity: .6; }
+  .yjump { left: 10px; right: 10px; width: auto; max-width: none; }
   .tl-year .tl-era { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; }
   .tl-head button { flex: none; padding: 6px 10px; font-size: 13px; border-radius: 99px; }
   #back, #lineBack { padding: 6px 12px 6px 9px; }
@@ -771,7 +794,7 @@ details[open] summary { margin-bottom: 6px; }
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="top">
       <h1>World Through Time</h1>
-      <div class="when" id="when" aria-live="off"><div class="y" id="yNum"></div><div class="age" id="yAge"></div><div class="sub" id="ySub"></div></div>
+      <div class="when" id="when" aria-live="off"><div class="y" id="yNum" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="yjump" title="Go to a year: click, or just start typing one"></div><div class="age" id="yAge"></div><div class="sub" id="ySub"></div></div>
       <div class="modes">
       <div class="tabs" role="tablist" aria-label="Map view">
         <button type="button" role="tab" data-mode="map" aria-selected="true">Borders</button>
@@ -796,6 +819,15 @@ details[open] summary { margin-bottom: 6px; }
       <div class="panel-body" id="panelBody"></div>
     </aside>
     <div id="tip" hidden></div>
+    <form class="yjump" id="yjump" role="dialog" aria-label="Go to a year" autocomplete="off" hidden>
+      <label for="yjIn">Go to a year</label>
+      <div class="yj-row">
+        <input id="yjIn" type="text" inputmode="numeric" enterkeyhint="go" spellcheck="false" maxlength="16" placeholder="1066" aria-describedby="yjMsg">
+        <div class="yj-era" role="group" aria-label="Era"><button type="button" data-era="ad" aria-pressed="true">AD</button><button type="button" data-era="bc" aria-pressed="false">BC</button></div>
+        <button type="submit" class="yj-go">Go</button>
+      </div>
+      <div class="yj-foot"><span class="yj-msg" id="yjMsg" aria-live="polite"></span><button type="button" id="yjToday">Today</button></div>
+    </form>
   </div>
   <div class="timeline">
     <div class="tl-head" id="tlHead"></div>
@@ -3516,15 +3548,18 @@ details[open] summary { margin-bottom: 6px; }
     panelTimer = setTimeout(renderPanel, wait);
   }
   // on a phone the year sits in the timeline, over the slider
+  const YGO = '<svg class="ygo" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L5.4 13.6 2 14l.4-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   function fillTlYear() {
     const e = $('tlYear'), y = S.year; if (!e) return;
     const lp = S.line && !S.line.own && periodAt(S.line, y);   // on a country's timeline, its period instead of the world's era
-    e.innerHTML = `<b>${y < 0 ? (y < -3000 ? 'c. ' : '') + (-y) : y}</b><span class="ad">${y < 0 ? 'BC' : 'AD'}</span><span class="tl-era">${esc(lp ? lp.short || lp.name : eraName(y))}</span>`;
+    e.innerHTML = `<b>${y < 0 ? (y < -3000 ? 'c. ' : '') + (-y) : y}</b><span class="ad">${y < 0 ? 'BC' : 'AD'}</span>${YGO}<span class="tl-era">${esc(lp ? lp.short || lp.name : eraName(y))}</span>`;
+    e.setAttribute('aria-label', fmtYear(y) + '. Go to another year');
   }
   function renderWhen() {
     const d = S.detail, y = S.year;
     const big = y < 0 ? `${(y < -3000 ? 'c. ' : '') + (-y)}<small>BC</small>` : `${y}<small>AD</small>`;
-    $('yNum').innerHTML = big;
+    $('yNum').innerHTML = big + YGO;
+    $('yNum').setAttribute('aria-label', fmtYear(y) + '. Go to another year');
     $('yAge').textContent = eraName(y);
     $('ySub').textContent = d ? d.item.name : S.line ? lineLabel(S.line, y) : snaps[S.idx].label + ' · ' + snaps[S.idx].century;
     fillTlYear();
@@ -3806,7 +3841,7 @@ details[open] summary { margin-bottom: 6px; }
     const V = view(), VM = V.b - V.a, u = VM / N, X = p => xcss(p - V.a, VM), inV = (a, b) => b >= V.lo && a <= V.hi;
     slider.max = VM; slider.step = 'any'; slider.value = S.pos - V.a; slider.setAttribute('aria-label', V.full ? 'Year' : V.name);
     slider.setAttribute('aria-valuetext', fmtYear(S.year));
-    head.innerHTML = '<span class="tl-year" id="tlYear"></span>' + (S.mode === 'wars' ? '<span class="tl-hint"><b>Wars:</b> each coloured bar is a major war. Click one to follow it.</span>'
+    head.innerHTML = TLY + (S.mode === 'wars' ? '<span class="tl-hint"><b>Wars:</b> each coloured bar is a major war. Click one to follow it.</span>'
       : S.mode === 'religions' ? '<span class="tl-hint"><b>Religions:</b> each dot marks when a faith began. Click one to follow its spread.</span>'
       : S.mode === 'migrations' ? '<span class="tl-hint"><b>Migrations:</b> each coloured bar is a people on the move. Click one to follow it.</span>'
       : `<span class="tl-hint">Era: <b id="eraName"></b></span>`) + `<span class="grow"></span>${pickBtn(V)}<button type="button" id="speed" title="Playback speed"></button>`;
@@ -3841,6 +3876,8 @@ details[open] summary { margin-bottom: 6px; }
     markEra();
   }
   // ---------- the phone's period picker and the period's slider ----------
+  // the year at the top of a phone's timeline: tap it to type a year
+  const TLY = '<span class="tl-year" id="tlYear" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="yjump" title="Go to a year"></span>';
   const tlEl = document.querySelector('.timeline');
   // years as a picker tile shows them: 1000–300 BC, 299 BC–AD 299, 1900–1949, 1990–now
   const comma = n => n >= 10000 ? n.toLocaleString('en') : '' + n;
@@ -3884,7 +3921,7 @@ details[open] summary { margin-bottom: 6px; }
   // the picker: a row of periods to tap, the one the year is in marked and scrolled to
   function renderPick() {
     const l = S.line, gs = groups(), g = groupOf(S.year);
-    $('tlHead').innerHTML = '<span class="tl-year" id="tlYear"></span><span class="grow"></span>' +
+    $('tlHead').innerHTML = TLY + '<span class="grow"></span>' +
       `<span class="tl-ask">${l ? `<b>${esc(l.name)}</b> · ` : ''}Pick a period</span>` +
       (l ? `<button type="button" id="lineBack" title="Back to the world timeline (Esc)">&#8249; World</button>` : '');
     wireHead(); fillTlYear();
@@ -3918,7 +3955,7 @@ details[open] summary { margin-bottom: 6px; }
     // on a phone, one of its periods (V); elsewhere all of them
     const V = view(), M = V.b - V.a, u = M / TL.max, X = p => xcss(p - V.a, M), lo = Math.max(l.lo, V.lo), hi = Math.min(l.hi, V.hi);
     slider.max = M; slider.step = 'any'; slider.value = S.pos - V.a; slider.setAttribute('aria-label', l.name + (V.full ? ' timeline' : ': ' + V.name));
-    $('tlHead').innerHTML = '<span class="tl-year" id="tlYear"></span>' +
+    $('tlHead').innerHTML = TLY +
       `<button type="button" id="lineBack" title="Back to the world timeline (Esc)">&#8249; World<span class="tl-hint"> timeline</span></button>` +
       `<span class="tl-hint tl-line"><b>${esc(l.name)}</b>${l.own ? '' : ' · <span id="linePeriod"></span>'}</span>` +
       `<span class="grow"></span>${pickBtn(V)}<button type="button" id="speed" title="Playback speed"></button>`;
@@ -4651,10 +4688,93 @@ details[open] summary { margin-bottom: 6px; }
     }
   }
 
+  // ---------- go to a year ----------
+  // Click the year (on a phone, tap the year over the timeline), or on a computer just start typing digits, and a small
+  // box asks for a year: 1066, 500 BC, -44, 10,000 BC, "today". The AD/BC switch covers phones' number pads, which have
+  // no letters; with no era given, a number past this year is read as BC. Years outside the map (before 10,000 BC or after this year) are refused with a note rather than clamped.
+  const LO = snaps[0].span[0], TODAY = Math.min(new Date().getFullYear(), HI);
+  const yj = $('yjump'), yjIn = $('yjIn'), yjMsg = $('yjMsg');
+  let yjBC = false, yjFrom = null;
+  const yjHint = () => { yjMsg.className = 'yj-msg'; yjMsg.textContent = `${comma(-LO)} BC to ${TODAY}`; };
+  const yjErr = t => { yjMsg.className = 'yj-msg err'; yjMsg.textContent = t; };
+  function yjEra(bc) { yjBC = bc; yj.querySelectorAll('[data-era]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.era === 'bc') === bc)); }
+  // what was typed as a year (negative BC), or null; "BC", "BCE" or a minus sign beat the switch, and so do "AD" and "CE"
+  function parseYear(t) {
+    const s = String(t || '').toLowerCase().trim();
+    if (/^(now|today|present( day)?)$/.test(s)) return TODAY;
+    const m = s.replace(/(\d)[,.\s](?=\d{3}\b)/g, '$1').match(/\d+/);
+    if (!m) return null;
+    let y = +m[0];
+    const bc = /b\.?\s*c/.test(s) || /^-/.test(s), ad = !bc && /a\.?\s*d\b|\bc\.?\s*e\b/.test(s.replace(/^c\.\s*/, ''));
+    // with no era written: the switch, or BC for a number past this year (3000 can only mean 3000 BC)
+    if (bc || (!ad && (yjBC || y > TODAY))) y = -y;
+    return y === 0 ? null : y;
+  }
+  function yjPlace() {
+    if (isPhone()) { yj.style.left = yj.style.right = ''; yj.style.top = (document.querySelector('.top').getBoundingClientRect().bottom + 10) + 'px'; return; }
+    const r = $('when').getBoundingClientRect();
+    yj.style.left = Math.max(8, r.left) + 'px'; yj.style.top = (r.bottom + 8) + 'px';
+  }
+  function yjOpen(from, first) {
+    stopPlay(); yjFrom = from || null;
+    // the switch starts on AD, and a BC year is filled in with its "BC" written out, so typing over it starts afresh
+    yjEra(false);
+    yjIn.value = first != null ? first : S.year < 0 ? -S.year + ' BC' : String(S.year);
+    yjHint(); yj.hidden = false; yjPlace();
+    for (const id of ['yNum', 'tlYear']) { const e = $(id); if (e) e.setAttribute('aria-expanded', 'true'); }
+    yjIn.focus({ preventScroll: true });
+    if (first == null) yjIn.select(); else yjIn.setSelectionRange(yjIn.value.length, yjIn.value.length);
+  }
+  function yjClose(refocus) {
+    if (yj.hidden) return;
+    yj.hidden = true;
+    for (const id of ['yNum', 'tlYear']) { const e = $(id); if (e) e.setAttribute('aria-expanded', 'false'); }
+    if (refocus && yjFrom && yjFrom.isConnected) yjFrom.focus({ preventScroll: true });
+    yjFrom = null;
+  }
+  // jump onto the year: out of a war's or faith's story, off a country's timeline if the year falls outside it; a phone
+  // shows that period's slider
+  function goToYear(y) {
+    stopPlay();
+    if (S.detail) exitDetail();
+    setYear(y, { force: true });
+    if (phoneTl() && S.zoom == null) S.zoom = groupOf(S.year);
+    renderTimeline();
+  }
+  function yjSubmit(y) {
+    if (y == null) return yjErr('Type a year, like 1066 or 500 BC');
+    if (y < LO) return yjErr(`The map starts at ${comma(-LO)} BC`);
+    if (y > TODAY) return yjErr(`The map ends at ${TODAY}`);
+    yjClose(true); goToYear(y);
+  }
+  yj.addEventListener('submit', e => { e.preventDefault(); yjSubmit(parseYear(yjIn.value)); });
+  yj.addEventListener('click', e => { const b = e.target.closest('[data-era]'); if (b) { yjEra(b.dataset.era === 'bc'); yjHint(); yjIn.focus({ preventScroll: true }); } });
+  $('yjToday').onclick = () => yjSubmit(TODAY);
+  yjIn.addEventListener('input', () => { if (yjMsg.classList.contains('err')) yjHint(); });
+  // keys typed here stay here: space doesn't play the map, Escape closes only this box
+  yj.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); yjClose(true); } e.stopPropagation(); });
+  const yjToggle = from => yj.hidden ? yjOpen(from) : yjClose(false);
+  $('yNum').addEventListener('click', e => yjToggle(e.currentTarget));
+  $('tlHead').addEventListener('click', e => { const t = e.target.closest('#tlYear'); if (t) yjToggle(t); });
+  for (const el of [$('yNum'), $('tlHead')]) el.addEventListener('keydown', e => {
+    const t = e.target.closest('#yNum, #tlYear'); if (!t || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); e.stopPropagation(); yjToggle(t);
+  });
+  // a tap or click anywhere else closes it
+  document.addEventListener('pointerdown', e => { if (!yj.hidden && !yj.contains(e.target) && !e.target.closest('#yNum, #tlYear')) yjClose(false); }, true);
+  addEventListener('resize', () => { if (!yj.hidden) yjPlace(); });
+  // on a computer, typing a digit over the map starts a year
+  addEventListener('keydown', e => {
+    if (!yj.hidden || isPhone() || e.ctrlKey || e.metaKey || e.altKey || !/^[0-9]$/.test(e.key)) return;
+    if (!svEl.hidden || DC.open || !layEl.hidden) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName) && t.type !== 'range')) return;
+    e.preventDefault(); yjOpen($('yNum'), e.key);
+  });
+
   // ---------- start ----------
   readColors();
   const hy = +((location.hash.match(/year=(-?\d+)/) || [])[1]);
-  const startYear = isFinite(hy) && hy && hy >= snaps[0].span[0] && hy <= snaps[N - 1].span[1] ? hy : 1715;
+  const startYear = isFinite(hy) && hy && hy >= snaps[0].span[0] && hy <= snaps[N - 1].span[1] ? hy : TODAY;   // the present day, unless the link names a year
   S.year = startYear; S.idx = periodOf(startYear); S.pos = posOfYear(startYear);
   layout();
   worldView(0);
