@@ -3889,7 +3889,7 @@ details[open] summary { margin-bottom: 6px; }
   const pickBtn = V => V.full ? '' : `<button type="button" id="pickBtn" class="tl-pick" aria-label="Pick another period (now ${esc(V.name)}, ${esc(yrRange(V.lo, V.hi))})">${GRID_SVG}<span>${esc(V.short)}</span></button>`;
   function wireHead() {
     const sp = $('speed');
-    if (sp) { const t = () => sp.innerHTML = `<span class="tl-hint">Speed </span>${S.speed}×`; t(); sp.onclick = () => { S.speed = S.speed >= 4 ? .5 : S.speed * 2; t(); }; }
+    if (sp) { const t = () => sp.innerHTML = `<span class="tl-hint">Speed </span>${S.speed}×`; t(); sp.onclick = () => { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; t(); }; }
     const pb = $('pickBtn'); if (pb) pb.onclick = () => { stopPlay(); S.zoom = null; renderTimeline(); const c = $('pgrid').querySelector('.cur'); if (c) c.focus({ preventScroll: true }); };
     const lb = $('lineBack'); if (lb) lb.onclick = closeLine;
     // the arrows switch periods on a phone, and step through the years elsewhere
@@ -4036,17 +4036,20 @@ details[open] summary { margin-bottom: 6px; }
   $('next').onclick = () => { stopPlay(); S.detail ? go(Math.min(S.detail.item.steps.length - 1, S.step + 1)) : phoneTl() && S.zoom != null ? pickPeriod(S.zoom + 1) : setYear(stepYear(S.year, 1)); };
 
   // ---------- play ----------
-  // Playing moves the timeline at a steady pace: about four seconds a period at 1×, so deep time races and the
-  // twentieth century ticks year by year (on a country's timeline, about four seconds a dynasty or era). Inside a war or
+  // Playing moves the timeline at a steady pace: about forty seconds a period at 1×, so deep time races and the
+  // twentieth century ticks year by year (on a country's timeline, about forty seconds a dynasty or era). Inside a war or
   // faith story it turns the pages every few seconds.
   const playIcon = () => $('play').innerHTML = S.playing ? '<svg viewBox="0 0 16 16"><path d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
   let playRaf = 0, playLast = 0, storyTimer = 0;
+  // 1× is about forty seconds a period (Kyle, 2026-11-30: the old four seconds was far too fast); 10× is the old pace.
+  // A war's or faith's story keeps its own page-turning pace, at most 4×.
+  const PLAY_RATE = .025, SPEEDS = [.25, .5, 1, 2, 4, 10], storySpeed = () => Math.min(4, S.speed);
   function startPlay() {
     S.playing = true; playIcon(); $('play').setAttribute('aria-label', 'Pause');
     if (S.detail) {
-      const turn = () => { if (!S.playing || !S.detail) return; const n = S.detail.item.steps.length; if (S.step >= n - 1) return stopPlay(); showStep(S.step + 1); storyTimer = setTimeout(turn, 4200 / S.speed); };
+      const turn = () => { if (!S.playing || !S.detail) return; const n = S.detail.item.steps.length; if (S.step >= n - 1) return stopPlay(); showStep(S.step + 1); storyTimer = setTimeout(turn, 4200 / storySpeed()); };
       if (S.step >= S.detail.item.steps.length - 1) showStep(0);
-      storyTimer = setTimeout(turn, 2600 / S.speed);
+      storyTimer = setTimeout(turn, 2600 / storySpeed());
       return;
     }
     // on a phone, play from the picker plays the period the year is in, and runs on into the periods after it
@@ -4058,7 +4061,7 @@ details[open] summary { margin-bottom: 6px; }
     const frame = now => {
       if (!S.playing) return;
       const dt = Math.min(.1, (now - playLast) / 1000); playLast = now;
-      const p = S.pos + dt * .25 * S.speed;
+      const p = S.pos + dt * PLAY_RATE * S.speed;
       if (p >= TL.max - 1e-6) { setYear(TL.hi, { pos: TL.max - 1e-6 }); return stopPlay(); }
       setYear(yearOfPos(p), { pos: p, yf: yearFloatOfPos(p) });
       playRaf = requestAnimationFrame(frame);
