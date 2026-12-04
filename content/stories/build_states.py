@@ -91,6 +91,9 @@ FIXES = {
     # Georgia and the rest of the Caucasus north of the Aras were Russia's from the 1800s, not Persia's (Stalin's Gori)
     '1878': CAUCASUS, '1880': CAUCASUS, '1900': CAUCASUS,
 }
+# the Habsburg years (scripts/build_hre.py) are copies of the file before outside the Empire and Spain
+for _f, _base in (('1516', '1500'), ('1580', '1530'), ('1640', '1600')):
+    if _base in FIXES: FIXES[_f] = FIXES[_base]
 # the border years of the Five Dynasties (scripts/build_five_dynasties.py) are the 900 map outside China, Iceland too
 for _f in ('907', '916', '924', '926', '934', '937', '939', '947', '951', '952', '958', '960', '963', '965', '971', '976',
            '978', '979'):

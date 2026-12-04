@@ -81,7 +81,7 @@ wars.append({
               ev("Treaty of Lyon", "treaty", 4.83, 45.76, 1504, 0, "Louis XII recognised Ferdinand as king of Naples.")]),
         step(1525, "1516-1525", "Charles V and Pavia",
              "Ferdinand's grandson Charles of Habsburg inherited Spain with its Italian kingdoms, the Burgundian Netherlands and Austria, and in 1519 he was elected Holy Roman Emperor, ringing France with Habsburg lands. The two powers fought over Milan. At Pavia in February 1525 Spanish arquebusiers and German landsknechts shattered the French army and captured King Francis I.",
-             terr((0, ["Castille", "Aragón", "Navarre", "Holy Roman Empire"]), (1, ["France"])),
+             terr((0, ["Spain", "Naples", "Sicily", "Sardinia", "Holy Roman Empire"]), (1, ["France"])),
              [mv(1, "Francis I", "French army over the Alps", [[4.83, 45.76], [6.90, 45.25], [7.68, 45.07], MILAN, [9.16, 45.21]]),
               mv(0, "Charles de Lannoy and Pescara", "Imperial relief army", [[9.50, 45.31], [9.30, 45.25], [9.16, 45.21]])],
              [ev("Charles V elected emperor", "event", 8.68, 50.11, 1519, 0, "The electors at Frankfurt chose Charles, uniting Spain and the Holy Roman Empire under one ruler."),

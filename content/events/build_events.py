@@ -29,7 +29,8 @@ except OSError:
 wars = {w['id']: w for w in json.load(open(os.path.join(DATA, 'wars.json')))}
 files = json.load(open(os.path.join(DATA, 'timeline.json')))['borderFiles']
 fyear = lambda f: -int(f[2:]) if f.startswith('bc') else int(f)
-names = {f: {x['properties']['name'] for x in json.load(open(os.path.join(DATA, f'borders_{f}.json')))['features']} for f in files}
+def _names(fc): return {x['properties']['name'] for x in fc['features']} | set(fc.get('realms', {}))   # a realm: the Holy Roman Empire's outline
+names = {f: _names(json.load(open(os.path.join(DATA, f'borders_{f}.json')))) for f in files}
 every_name = set().union(*names.values())
 
 

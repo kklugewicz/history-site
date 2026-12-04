@@ -1161,8 +1161,10 @@
      {
       "side": 1,
       "polities": [
-       "Castille",
-       "Aragón",
+       "Spain",
+       "Naples",
+       "Sicily",
+       "Sardinia",
        "Holy Roman Empire"
       ]
      }
@@ -1255,8 +1257,10 @@
      {
       "side": 1,
       "polities": [
-       "Castille",
-       "Aragón",
+       "Spain",
+       "Naples",
+       "Sicily",
+       "Sardinia",
        "Holy Roman Empire"
       ]
      }
@@ -1658,7 +1662,7 @@
      {
       "side": 0,
       "polities": [
-       "Castille"
+       "Spain"
       ]
      },
      {
@@ -1746,7 +1750,7 @@
      {
       "side": 0,
       "polities": [
-       "Castille"
+       "Spain"
       ]
      },
      {
@@ -1831,7 +1835,7 @@
      {
       "side": 0,
       "polities": [
-       "Castille"
+       "Spain"
       ]
      },
      {
@@ -1903,7 +1907,7 @@
      {
       "side": 0,
       "polities": [
-       "Castille",
+       "Spain",
        "Aztec Empire"
       ]
      },

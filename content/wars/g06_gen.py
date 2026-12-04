@@ -198,7 +198,7 @@ wars.append({
           ]),
         S(1525, "1521-1526", "Pavia",
           "Charles V, heir to Spain, the Netherlands and Austria and elected emperor in 1519, now faced Francis I across all of France's borders. Imperial troops took Milan in 1521, and in the winter of 1524 Francis came back over the Alps and besieged Pavia. On 24 February 1525 the imperial relief army under Lannoy and Pescara routed the French and captured Francis himself, who signed away his claims in the Treaty of Madrid.",
-          territories=[T(0, "France", "Britany"), T(1, "Castille", "Aragón", "Holy Roman Empire")],
+          territories=[T(0, "France", "Britany"), T(1, "Spain", "Naples", "Sicily", "Sardinia", "Holy Roman Empire")],
           moves=[
               M(0, "Francis I", "French army to Pavia", LYON, (6.9, 45.2), (7.68, 45.07), MILAN, (9.16, 45.19)),
               M(1, "Charles de Lannoy", "Imperial relief army", (9.50, 45.31), (9.3, 45.25), (9.16, 45.19)),
@@ -209,7 +209,7 @@ wars.append({
           ]),
         S(1527, "1526-1529", "Sack of Rome and the Ladies' Peace",
           "Pope Clement VII, Venice and Milan joined France in the League of Cognac. In May 1527 the unpaid imperial army of Spaniards and German Landsknechte under the Duke of Bourbon marched on Rome, and after Bourbon was shot on the walls they sacked the city for weeks. A French army under Lautrec besieged Naples in 1528, but plague and Andrea Doria's switch to Charles V ruined it, and the Peace of Cambrai in 1529 left Italy to the emperor.",
-          territories=[T(0, "France", "Britany", "Venice", "Papal States"), T(1, "Castille", "Aragón", "Holy Roman Empire")],
+          territories=[T(0, "France", "Britany", "Venice", "Papal States"), T(1, "Spain", "Naples", "Sicily", "Sardinia", "Holy Roman Empire")],
           moves=[
               M(1, "Charles of Bourbon", "Imperial army on Rome", MILAN, (9.69, 45.05), (11.34, 44.49), (11.88, 43.46), (12.1, 42.42), ROME),
               M(0, "Lautrec", "French march on Naples", MILAN, (11.34, 44.49), (13.51, 43.62), (15.55, 41.46), NAPLES),
@@ -266,7 +266,7 @@ wars.append({
     "steps": [
         S(1519, "1519", "Cortes lands in Mexico",
           "Hernan Cortes sailed from Cuba with about 500 men, landed on the Gulf coast and founded Veracruz. Allied with the Totonacs and, after hard fighting, with Tlaxcala, he marched inland and was received by Moctezuma II in Tenochtitlan, where he soon took the emperor hostage.",
-          territories=[T(0, "Castille"), T(1, "Aztec Empire")],
+          territories=[T(0, "Spain"), T(1, "Aztec Empire")],
           moves=[
               M(0, "Hernan Cortes", "Cortes' fleet from Cuba", (-84.9, 21.7), (-86.7, 20.9), (-86.8, 21.8), (-91.0, 21.3), (-96.0, 19.3)),
               M(0, "Hernan Cortes", "March to Tenochtitlan", (-96.13, 19.2), (-96.92, 19.54), (-98.24, 19.32), (-98.3, 19.06), (-99.13, 19.43)),
@@ -276,7 +276,7 @@ wars.append({
           ]),
         S(1520, "1520", "Noche Triste and Otumba",
           "Cortes left the capital to defeat a rival Spanish force under Narvaez on the coast. A massacre of Aztec nobles by the men he left behind under Alvarado provoked a revolt, Moctezuma was killed, and the Spanish fought their way out of the city on the Noche Triste with heavy losses. They beat an Aztec army at Otumba on the way back to Tlaxcala.",
-          territories=[T(0, "Castille"), T(1, "Aztec Empire")],
+          territories=[T(0, "Spain"), T(1, "Aztec Empire")],
           moves=[
               M(0, "Hernan Cortes", "Cortes against Narvaez", (-99.13, 19.43), (-98.24, 19.32), (-96.4, 19.45)),
               M(0, "Hernan Cortes", "Retreat to Tlaxcala", (-99.15, 19.44), (-99.19, 19.48), (-98.75, 19.69), (-98.24, 19.32)),
@@ -287,7 +287,7 @@ wars.append({
           ]),
         S(1521, "1521", "Fall of Tenochtitlan",
           "Rebuilt with Tlaxcalan and other native allies, Cortes based himself at Texcoco and launched brigantines onto the lake to cut the island city off. After a siege of about 75 days, worsened by a smallpox epidemic, the emperor Cuauhtemoc was captured and Tenochtitlan fell in August 1521.",
-          territories=[T(0, "Castille"), T(1, "Aztec Empire")],
+          territories=[T(0, "Spain"), T(1, "Aztec Empire")],
           moves=[
               M(0, "Hernan Cortes", "Cortes to Texcoco", (-98.24, 19.32), (-98.6, 19.45), (-98.88, 19.51)),
               M(0, "Hernan Cortes", "Brigantines on Lake Texcoco", (-98.95, 19.48), (-99.05, 19.44), (-99.12, 19.43)),
@@ -297,7 +297,7 @@ wars.append({
           ]),
         S(1524, "1523-1525", "Alvarado in Guatemala",
           "From the ruins of Tenochtitlan, now rebuilt as Mexico City, the conquest spread outward. Pedro de Alvarado marched south with Spaniards and thousands of Nahua allies, defeated the K'iche' Maya near Quetzaltenango, where tradition says their leader Tecun Uman fell, and burned their capital Q'umarkaj. Cortes himself led a gruelling march across the Maya lowlands to Honduras.",
-          territories=[T(0, "Castille", "Aztec Empire"), T(1, "Maya city-states")],
+          territories=[T(0, "Spain", "Aztec Empire"), T(1, "Maya city-states")],
           moves=[
               M(0, "Pedro de Alvarado", "Alvarado to Guatemala", (-99.13, 19.43), (-96.72, 17.06), (-95.24, 16.32), (-92.3, 14.9), (-91.52, 14.84), (-91.17, 15.02)),
               M(0, "Hernan Cortes", "March to Honduras", (-99.13, 19.43), (-94.4, 18.1), (-92.9, 17.99), (-89.88, 16.93), (-88.6, 15.7), (-85.95, 15.92)),

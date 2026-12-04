@@ -48,6 +48,7 @@ body { margin: 0; }
   --pol-edge: #6e5a47;
   --faith-op: .78;
   --sel: #1f1810;
+  --realm: #b8231b;
   --shadow: 0 6px 24px rgba(60,42,20,.18);
   --era-l: 80%;
   --era-s: 30%;
@@ -67,7 +68,7 @@ body { margin: 0; }
   --land: #2e3329; --land-edge: #4a4536; --coast: rgba(150,190,210,.35); --water: #24445a; --water-edge: #3c6a86; --river: #4f88aa;
   --sea-ink: #9cc0d4; --geo-ink: #c7a985;
   --ink: #ece3d0; --ink-soft: #a89c87; --paper: #191b1c; --line: #34352f; --accent: #e08a68; --war: #ef6a5a;
-  --pol-s: 55%; --pol-l: 46%; --pol-blend: soft-light; --pol-muted: #3a3c38; --pol-edge: #d9c9a8; --faith-op: .82; --sel: #f6ecd6;
+  --pol-s: 55%; --pol-l: 46%; --pol-blend: soft-light; --pol-muted: #3a3c38; --pol-edge: #d9c9a8; --faith-op: .82; --sel: #f6ecd6; --realm: #ff6f5e;
   --shadow: 0 6px 24px rgba(0,0,0,.5); --era-l: 30%; --era-s: 22%; --side-op: .85; --terrain-filter: brightness(.58) saturate(.8);
   --sea-filter: brightness(.42) saturate(.85); --river-ink: #8cc0de; --halo: rgba(12,18,22,.6); --cur-warm: 236 140 104; --cur-cold: 120 176 226;
   color-scheme: dark; } }
@@ -76,7 +77,7 @@ body { margin: 0; }
   --land: #2e3329; --land-edge: #4a4536; --coast: rgba(150,190,210,.35); --water: #24445a; --water-edge: #3c6a86; --river: #4f88aa;
   --sea-ink: #9cc0d4; --geo-ink: #c7a985;
   --ink: #ece3d0; --ink-soft: #a89c87; --paper: #191b1c; --line: #34352f; --accent: #e08a68; --war: #ef6a5a;
-  --pol-s: 55%; --pol-l: 46%; --pol-blend: soft-light; --pol-muted: #3a3c38; --pol-edge: #d9c9a8; --faith-op: .82; --sel: #f6ecd6;
+  --pol-s: 55%; --pol-l: 46%; --pol-blend: soft-light; --pol-muted: #3a3c38; --pol-edge: #d9c9a8; --faith-op: .82; --sel: #f6ecd6; --realm: #ff6f5e;
   --shadow: 0 6px 24px rgba(0,0,0,.5); --era-l: 30%; --era-s: 22%; --side-op: .85; --terrain-filter: brightness(.58) saturate(.8);
   --sea-filter: brightness(.42) saturate(.85); --river-ink: #8cc0de; --halo: rgba(12,18,22,.6); --cur-warm: 236 140 104; --cur-cold: 120 176 226;
   color-scheme: dark; }
@@ -124,8 +125,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
 .pol.lin { stroke: var(--sel); stroke-width: 1.3; stroke-dasharray: 5 3; }
 .pol.side { fill-opacity: var(--side-op); }
 .pol.minor { fill: transparent !important; stroke: none; pointer-events: none; }
+/* a realm drawn around its member states: the Holy Roman Empire's red dashed edge */
+.realm { fill: none; stroke: var(--realm); stroke-width: 2; stroke-dasharray: 7 4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.realm.halo { stroke: color-mix(in srgb, var(--paper) 75%, transparent); stroke-width: 4; stroke-dasharray: none; }
 .pols.old { pointer-events: none; }
 .lbl { font-family: var(--f-display); fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--paper) 70%, transparent); stroke-linejoin: round; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.lbl.rlm { fill: var(--realm); font-style: italic; letter-spacing: .16em; }
 
 /* portraits: rulers beside their state's name, people where they are */
 .leader, .person, .gen { cursor: pointer; }
@@ -905,6 +910,7 @@ details[open] summary { margin-bottom: 6px; }
   const terrG = root.append('g').attr('class', 'terrain');   // painted land: relief, deserts, forests and ice, in tiles
   const polWrap = root.append('g').attr('class', 'polwrap'); // one <g class="pols"> per border file; a new file fades in over the old one
   const waterG = root.append('g').attr('class', 'water');    // rivers, canals and lakes, over the states
+  const realmG = root.append('g').attr('class', 'realms');   // the Holy Roman Empire's dashed edge round its member states
   const neatG = root.append('path').attr('class', 'neat');   // the edge of the world
   const wlG = root.append('g');                // war lines: fronts and borders between warring sides
   const migG = root.append('g');               // migration trails
@@ -998,8 +1004,10 @@ details[open] summary { margin-bottom: 6px; }
   const cache = {};
   // A ring wound the wrong way covers the whole globe in D3's spherical geometry; flip any such polygon.
   const fixWinding = fc => {
-    for (const f of fc.features) f.geometry.coordinates = f.geometry.coordinates.map(poly =>
-      d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly);
+    const fix = g => { g.coordinates = g.coordinates.map(poly =>
+      d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly); };
+    for (const f of fc.features) fix(f.geometry);
+    for (const r of Object.values(fc.realms || {})) fix(r.outline);
     return fc;
   };
   // Simplified map: subjects and parts join their overlord's colour, and only main civilizations keep a colour.
@@ -1023,12 +1031,29 @@ details[open] summary { margin-bottom: 6px; }
     const byRegion = {};
     for (const g in gArea) if (!NOT_STATE.test(g)) (byRegion[gHome[g][0]] ||= []).push(g);
     const top = new Set(Object.values(byRegion).flatMap(gs => gs.sort((a, b) => gArea[b] - gArea[a]).slice(0, modern ? 2 : 3)));
+    // the states of the Holy Roman Empire all keep their colours, so the empire shows as the patchwork it was
     for (const f of fc.features) f.major = FAMOUS.test(f.group) || FAMOUS.test(f.properties.name) || FAMOUS_FIVE.test(f.properties.name) ||
-      (!NOT_STATE.test(f.group) && (gArea[f.group] >= minKm2 || top.has(f.group)));
+      !!f.properties.realm || (!NOT_STATE.test(f.group) && (gArea[f.group] >= minKm2 || top.has(f.group)));
     fc.byName = new Map();
     for (const f of fc.features) { const o = fc.byName.get(f.properties.name); if (!o || o.area < f.area) fc.byName.set(f.properties.name, f); }
+    // a realm (data/borders_<year>.json "realms", from scripts/build_hre.py) is drawn as an outline round the states that
+    // belong to it, with its name in red; it stands in a feature of its own so its name can carry a flag and its rulers
+    fc.realmFeats = new Map(Object.entries(fc.realms || {}).map(([name, r]) =>
+      [name, { type: 'Feature', properties: { name, regions: [] }, geometry: r.outline, realm: r, group: name, major: true }]));
     return fc;
   }
+  // the realms standing in this year (the 1800 map is shown to 1814; the Empire ended in 1806), outside the faith and
+  // migration maps, which colour the land by other things
+  const realmOn = r => S.year >= r.from && S.year <= r.to && S.mode !== 'religions' && S.mode !== 'migrations';
+  const realmNow = name => { const f = S.fc && S.fc.realmFeats.get(name); return f && realmOn(f.realm) ? f : null; };
+  function drawRealms() {
+    const list = !S.fc ? [] : [...S.fc.realmFeats.values()].filter(f => realmOn(f.realm)).map(f => ({ key: S.file + '|' + f.properties.name, r: f.realm }));
+    realmG.selectAll('path').data(list.flatMap(d => [{ ...d, k: d.key + '|h', cls: 'realm halo' }, { ...d, k: d.key, cls: 'realm' }]), d => d.k)
+      .join(enter => enter.append('path').attr('class', d => d.cls).attr('d', d => path(d.r.outline)));
+  }
+  // the realm a state belongs to this year, for its tip and panel; realm_part marks a state mostly outside it (Sweden
+  // for its Pomerania, Austria with Hungary)
+  const realmOf = p => p.realm && realmNow(p.realm) ? p.realm : null;
   const fileYear = f => f.startsWith('bc') ? -f.slice(2) : +f;
   const loadBorders = f => cache[f] || (cache[f] = get('borders_' + f + '.json').then(fixWinding).then(fc => classify(fc, f)));
   // the map for a year is the latest border snapshot at or before it (the earliest one before 4000 BC)
@@ -1256,6 +1281,9 @@ details[open] summary { margin-bottom: 6px; }
     return h;
   }
   const polFill = (n, mode = simple() ? 'g' : 'n') => `hsl(${hueOf(n, mode)} var(--pol-s) var(--pol-l))`;
+  // the lands of one ruling house drawn as one country: one colour even on the detailed map (PIN in content/flags/flags.py)
+  const UNITED = new Set(['Habsburg Empire']);
+  const tintKey = (f, sm = simple()) => sm || UNITED.has(f.group) ? f.group : f.properties.name;
   // the flag a name flies in year y, as [flag id, from, to], from that name's own flag history
   function flagIn(name, y) {
     const tl = FLG && name && FLG.names[name];
@@ -1265,7 +1293,7 @@ details[open] summary { margin-bottom: 6px; }
   // a state's own flag, else its overlord's (a colony, a member of a larger realm, an empire's home state)
   function flagOf(f, name = f.properties.name, y = S.year) {
     const p = f.properties;
-    for (const n of [name, HOME[name], p.sub, p.part]) { const e = flagIn(n, y); if (e) return { e, by: n }; }
+    for (const n of [name, ...[].concat(HOME[name] || []), p.sub, p.part]) { const e = flagIn(n, y); if (e) return { e, by: n }; }
     return null;
   }
   const flagTitle = id => FLG.flags[id][1];
@@ -1407,6 +1435,7 @@ details[open] summary { margin-bottom: 6px; }
     neatG.attr('d', path({ type: 'Sphere' }));
     seaKey = ''; drawTerrain();
     polWrap.selectAll('path').attr('d', path);
+    realmG.selectAll('path').attr('d', d => path(d.r.outline));
     projectWater(); prepCurrents();
     computeLabels(); drawPeople(); drawLabels(); drawWarLayer(); drawOverlay(false); drawMigrations();
     prepRoutes(); drawAmbient(true);
@@ -1667,7 +1696,11 @@ details[open] summary { margin-bottom: 6px; }
 
   // The simplified map names an empire once, on its home state (the member that carries the empire's name, or the
   // one in HOME), not on its biggest colony; colonies over a million km² keep their own names.
-  const HOME = { 'Spanish Habsburg': 'Spain', 'Mongol Empire': 'Great Khanate', 'Italy': 'Kingdom of Italy', 'Russia': 'Russian Empire' };
+  // The Habsburg Empire (1516-1700: Spain and its empire with the Austrian lands, one house on two thrones) is named over
+  // Vienna, and Spain and Portugal, kingdoms of their own under the same king, keep their names in its colour.
+  const HOME = { 'Spanish Habsburg': 'Spain', 'Habsburg Empire': ['Austria', 'Austrian Empire'], 'Mongol Empire': 'Great Khanate', 'Italy': 'Kingdom of Italy', 'Russia': 'Russian Empire' };
+  const isHome = f => [].concat(HOME[f.group] || f.group).includes(f.properties.name);
+  const OWN_NAME = new Set(['Spain', 'Portugal']);
   const COLONY_KM2 = 1e6;
   // Russia's name stands at the middle of the whole state, deep in Siberia, off the screen when you look at Europe. Zoomed
   // in, the name of Russia (and of the Muscovy, empire and Soviet Union before it, when their middle lies east of 55°E)
@@ -1676,24 +1709,48 @@ details[open] summary { margin-bottom: 6px; }
   let labelsByName = new Map();
   function computeLabels() {
     const sm = simple(), byName = new Map(), home = new Map();
-    if (sm) for (const f of S.features) if (f.major && f.properties.name === (HOME[f.group] || f.group)) home.set(f.group, f);
+    if (sm) for (const f of S.features) if (f.major && isHome(f) && !(home.get(f.group)?.area > f.area)) home.set(f.group, f);
     for (const f of S.features) {
       if (sm && !f.major) continue;
       let name = sm ? f.group : f.properties.name;
-      if (sm && home.has(f.group) && home.get(f.group) !== f) { if (f.area < COLONY_KM2) continue; name = f.properties.name; }
+      if (sm && home.has(f.group) && home.get(f.group) !== f) { if (f.area < COLONY_KM2 && !OWN_NAME.has(f.properties.name)) continue; name = f.properties.name; }
       let best = null, ba = -1;
       for (const poly of f.geometry.coordinates) { const g = { type: 'Polygon', coordinates: poly }; const a = path.area(g); if (a > ba) { ba = a; best = g; } }
       const [x, y] = path.centroid(best); const b = path.bounds(best);
       const west = RUSSIAS.has(name) && proj.invert([x, y])[0] > 55 && d3.geoContains(best, EURO_RUSSIA) ? proj(EURO_RUSSIA) : null;
       if (isFinite(x) && !(byName.get(name)?.a > ba)) byName.set(name, { name, x, y, a: ba, w: b[1][0] - b[0][0], f, home: [x, y], west });
     }
+    for (const rf of S.fc ? S.fc.realmFeats.values() : []) { const l = realmLabel(rf, byName); if (l) byName.set(l.name, l); }
     labels = [...byName.values()];
     labelsByName = byName;
   }
+  // A realm's name goes inside its outline where it covers its members' names least: labels are wide, so a spot
+  // between two rows of names beats one beside a name, and the middle of the realm beats its edges.
+  function realmLabel(rf, byName) {
+    let ring = null, ba = -1;
+    for (const poly of rf.geometry.coordinates) { const a = path.area({ type: 'Polygon', coordinates: poly }); if (a > ba) { ba = a; ring = poly[0]; } }
+    if (!ring) return null;
+    const px = ring.map(c => proj(c)), [x0, x1] = d3.extent(px, p => p[0]), [y0, y1] = d3.extent(px, p => p[1]);
+    const [cx, cy] = d3.polygonCentroid(px), members = [...byName.values()].filter(l => l.f && l.f.properties.realm === rf.properties.name);
+    const w = x1 - x0, h = y1 - y0;
+    let best = null, bs = -Infinity;
+    for (let i = 1; i < 24; i++) for (let j = 1; j < 32; j++) {
+      const x = x0 + w * i / 24, y = y0 + h * j / 32;
+      if (!d3.polygonContains(px, [x, y]) || !d3.polygonContains(px, [x - w * .12, y]) || !d3.polygonContains(px, [x + w * .12, y])) continue;
+      // clear of a member's name: far enough to the side, or a line above or below it (in boxes of a fifth of the realm's
+      // width and a fifteenth of its height; bigger states' names count for more)
+      let near = 2;
+      for (const m of members) near = Math.min(near, Math.max(Math.abs(m.x - x) / (w * .2), Math.abs(m.y - y) / (h / 15)) / Math.sqrt(1 + m.a / 2e4));
+      const sc = near - Math.hypot((x - cx) / w, (y - cy) / h) * 2.5;
+      if (sc > bs) { bs = sc; best = [x, y]; }
+    }
+    if (!best) best = [cx, cy];
+    return { name: rf.properties.name, x: best[0], y: best[1], a: ba, w, f: rf, realm: rf.realm, home: best, west: null };
+  }
   // on-screen size of a label: grows with how big its state looks, from 10px to 15px
-  const lblPx = (l, k) => Math.min(15, 12 * Math.max(.85, Math.sqrt(l.a * k * k) / 140));
+  const lblPx = (l, k) => Math.min(15, 12 * Math.max(.85, Math.sqrt(l.a * k * k) / 140)) * (l.realm ? .85 : 1);
   // half the on-screen width of a label, in px (the display face averages ~.54em per letter)
-  const halfW = (l, k) => l.name.length * lblPx(l, k) * .27;
+  const halfW = (l, k) => l.name.length * lblPx(l, k) * (l.realm ? .4 : .27);
   // Russia's name goes to its European spot once zoomed in (the world three times as wide as the view) and stays at the
   // middle of the whole state before that; when that spot is out of view and the other is in it, the name takes the other,
   // so it stays in Siberia when that is where you look
@@ -1713,11 +1770,13 @@ details[open] summary { margin-bottom: 6px; }
     placeRussia(k);
     // the simplified map has few shapes, so it can afford to label smaller ones
     const [minA, perCh] = simple() ? [700, 4.4] : [2200, 5.4];
-    const vis = S.detail && !side ? [] : labels.filter(l => (!side || side.has(l.name)) && l.a * k * k > minA && l.w * k > l.name.length * perCh);
+    // a realm's name shows once the realm is well wider than it, so it doesn't crowd the names of its states
+    const vis = S.detail && !side ? [] : labels.filter(l => (!side || side.has(l.name)) && (!l.realm || realmOn(l.realm) && l.w * k > 2.6 * halfW(l, k)) &&
+      l.a * k * k > minA && l.w * k > l.name.length * perCh);
     lblG.selectAll('text').data(vis, d => d.name).join('text')
-      .attr('class', 'lbl').attr('x', d => d.x).attr('y', d => d.y)
+      .attr('class', d => d.realm ? 'lbl rlm' : 'lbl').attr('x', d => d.x).attr('y', d => d.y)
       .attr('font-size', d => lblPx(d, k) / k)
-      .attr('stroke-width', 3 / k).text(d => d.name);
+      .attr('stroke-width', 3 / k).text(d => d.realm ? d.name.toUpperCase() : d.name);
     shownLabels = new Map(vis.map(l => [l.name, l]));
     drawBadges(vis);
     drawFlags(vis);
@@ -1749,7 +1808,7 @@ details[open] summary { margin-bottom: 6px; }
     const sp = FLG.sprite;
     flagG.selectAll('g.flag').data(list, d => d.l.name).join(enter => {
       const g = enter.append('g').attr('class', 'flag')
-        .on('click', (e, d) => { e.stopPropagation(); hideTip(); onPolity(d.l.f); })
+        .on('click', (e, d) => { e.stopPropagation(); hideTip(); if (d.l.realm) zoomToBounds(path.bounds(d.l.f)); else onPolity(d.l.f); })
         .on('mousemove', (e, d) => showTip(e, flagTitle(d.id), flagTip(d))).on('mouseleave', hideTip);
       const fi = g.append('g').attr('class', 'fi');
       fi.append('rect').attr('class', 'halo');
@@ -2782,7 +2841,7 @@ details[open] summary { margin-bottom: 6px; }
   }
   function rulerFeat(s) {
     if (!S.fc) return null;
-    for (const n of s.rule) { const f = S.fc.byName.get(n); if (f) return f; }
+    for (const n of s.rule) { const f = S.fc.byName.get(n) || realmNow(n); if (f) return f; }
     return null;
   }
   // the label a ruler sits by: their own state's, or on the simplified map their empire's when the empire is theirs
@@ -2936,16 +2995,18 @@ details[open] summary { margin-bottom: 6px; }
     }
     followLine();
     if (S.selected && !S.features.some(f => f.properties.name === S.selected && (!simple() || f.major))) { S.selected = null; renderPanel(); }
+    realmG.selectAll('path').remove();
     computeLabels(); styleMap(); drawLabels(); drawWarLayer(); drawOverlay(false);
     renderPanelSoon();
   }
   function styleMap() {
     svg.classed('migmode', S.mode === 'migrations');
+    drawRealms();
     if (!polGroup) return;
     const d = S.detail, side = sideMap() || overviewSides(), sm = simple(), y = S.year;
     polGroup.selectAll('path').each(function (f) {
       const p = f.properties, el = d3.select(this);
-      let fill = polFill(sm ? f.group : p.name, sm ? 'g' : 'n'), muted = false, faith = false, war = false, other = false;
+      let fill = polFill(tintKey(f, sm), sm || UNITED.has(f.group) ? 'g' : 'n'), muted = false, faith = false, war = false, other = false;
       if (d && d.kind === 'war' || (!d && S.mode === 'wars')) {
         const sd = side.get(p.name);
         if (sd) { fill = sd.color; war = true; } else muted = true;
@@ -2971,6 +3032,12 @@ details[open] summary { margin-bottom: 6px; }
     const d = S.detail; if (!d || d.kind !== 'war') return null;
     const m = new Map(), w = d.item;
     for (const t of w.steps[S.step].territories || []) for (const n of t.polities) if (w.sides[t.side]) m.set(n, { side: t.side, color: w.sides[t.side].color, w });
+    return withRealms(m);
+  }
+  // a realm named on a side of a war stands for its states (the Holy Roman Empire), except those named themselves
+  function withRealms(m) {
+    if (!S.fc || !S.fc.realmFeats.size) return m;
+    for (const f of S.features) { const r = f.properties.realm; if (r && !f.properties.realm_part && m.has(r) && !m.has(f.properties.name)) m.set(f.properties.name, m.get(r)); }
     return m;
   }
   // in the Wars tab, every war being fought this year colours its sides; the earliest war wins a contested state
@@ -2979,14 +3046,14 @@ details[open] summary { margin-bottom: 6px; }
     if (S.detail || S.mode !== 'wars') return m;
     for (const it of warItems()) for (const t of it.st.territories || []) for (const n of t.polities)
       if (!m.has(n) && it.w.sides[t.side]) m.set(n, { side: t.side, color: it.w.sides[t.side].color, w: it.w });
-    return m;
+    return withRealms(m);
   }
   function polTip(p, f) {
     if (S.mode === 'religions' && !S.detail) { const fa = faithAt(f, S.year); return p.name + (fa ? ': ' + fa.name : ''); }
     const sd = (sideMap() || overviewSides()).get(p.name);
     if (sd) return p.name + ' (' + sd.w.sides[sd.side].name + (S.detail ? '' : ', ' + sd.w.name) + ')';
-    if (simple() && f.group !== p.name) return p.name + ' (' + f.group + ')';
-    return p.name;
+    const in_ = [simple() || UNITED.has(f.group) ? f.group : null, p.realm_part ? null : realmOf(p)].filter(n => n && n !== p.name);
+    return in_.length ? p.name + ' (' + in_.join(', ') + ')' : p.name;
   }
   function showTip(e, text, sub) {
     if (isPhone()) return;
@@ -3662,11 +3729,12 @@ details[open] summary { margin-bottom: 6px; }
       const f = S.features.find(x => x.properties.name === S.selected);
       if (f) {
         const p = f.properties, fa = faithAt(f, S.year);
-        const sw = S.mode === 'religions' && fa ? fa.color : simple() ? polFill(f.group, 'g') : polFill(p.name, 'n');
+        const sw = S.mode === 'religions' && fa ? fa.color : simple() || UNITED.has(f.group) ? polFill(f.group, 'g') : polFill(p.name, 'n');
         for (const ld of rulersOf(f)) html += `<button type="button" class="card" data-person="${ld.p.id}" style="padding:6px 8px"><span class="ruler"><span class="ph">${imgOf(ld.p) ? `<img src="${esc(imgOf(ld.p))}" alt="">` : esc(initials(ld.p.name))}</span><span><b>${esc(ld.p.name)}</b><span class="s">${esc(ld.s.label || ld.p.role)}, ${fmtSpan(ld.s.from, ld.s.to)}</span><span class="syn" style="display:block;font-size:14.5px;margin-top:4px">${esc(ld.p.why)}</span></span></span></button>`;
         const lp = S.line && !S.line.own ? periodAt(S.line) : null;
         const subs = (lp ? `<div class="sub">${S.line.name !== p.name ? esc(S.line.name) + ' · ' : ''}${esc(lp.name)}, ${periodYears(lp)}</div>` : '') +
-          (p.sub ? `<div class="sub">Part of ${esc(p.sub)}</div>` : '') + (fa ? `<div class="sub">Main faith: ${esc(fa.name)}</div>` : '');
+          (p.sub ? `<div class="sub">Part of ${esc(p.sub)}</div>` : '') +
+          (realmOf(p) ? `<div class="sub">${p.realm_part ? 'Partly in' : 'A state of'} the ${esc(realmOf(p))}</div>` : '') + (fa ? `<div class="sub">Main faith: ${esc(fa.name)}</div>` : '');
         // on a phone the country's name heads its pop-up card
         if (phone) head = `<p class="kicker">${esc(fmtYear(S.year))} · ${esc(era[0])}</p><p class="period"><span class="swatch" style="background:${sw}"></span>${esc(p.name)}</p>${subs}`;
         else html += `<div class="focus"><h2><span class="swatch" style="background:${sw}"></span>${esc(p.name)}</h2>` + subs + '</div>';
@@ -3799,7 +3867,7 @@ details[open] summary { margin-bottom: 6px; }
   function focusPerson(p, st) {
     const s = st || stintAt(p, S.year, S.yf); if (!s) return;
     if (s.path || (s.at && !leaderLabel(s))) { const xy = proj(whereAt(s, S.yf).pt); const k = Math.max(S.k, 4); zoomToBounds([[xy[0] - 160 / k, xy[1] - 120 / k], [xy[0] + 160 / k, xy[1] + 120 / k]], k); }
-    else if (S.fc) { for (const n of s.rule) { const f = S.fc.byName.get(n); if (f) { const b = path.bounds(f); zoomToBounds(b, 8); break; } } }
+    else if (S.fc) { for (const n of s.rule) { const f = S.fc.byName.get(n) || realmNow(n); if (f) { const b = path.bounds(f); zoomToBounds(b, 8); break; } } }
   }
   $('panelBody').addEventListener('click', onPick);
   $('lanes').addEventListener('click', onPick);
