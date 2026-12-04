@@ -62,7 +62,7 @@ def load_file(fn):
         p = ft['properties']; g = shape(ft['geometry'])
         if not g.is_valid: g = g.buffer(0)
         feats.append(dict(name=p['name'], sub=p.get('sub'), part=p.get('part'), region=p['regions'][0], geom=g,
-                          area=EQ(g).area, group=(p.get('sub') or p.get('part') or p['name']).strip()))
+                          realm=p.get('realm'), area=EQ(g).area, group=(p.get('sub') or p.get('part') or p['name']).strip()))
     modern = fy(fn) >= 1900; min_km2 = 10e3 if modern else 1.5e6
     g_area, g_home = {}, {}
     for ft in feats:
@@ -73,7 +73,8 @@ def load_file(fn):
         if not NOT_STATE.search(g): by_region.setdefault(g_home[g][0], []).append(g)
     top = {g for gs in by_region.values() for g in sorted(gs, key=lambda g: -g_area[g])[:2 if modern else 3]}
     for ft in feats:
-        ft['major'] = bool(FAMOUS.search(ft['group']) or FAMOUS.search(ft['name']) or FAMOUS_FIVE.search(ft['name']) or
+        # as classify() in index.html: the states of the Holy Roman Empire all keep their colours
+        ft['major'] = bool(FAMOUS.search(ft['group']) or FAMOUS.search(ft['name']) or FAMOUS_FIVE.search(ft['name']) or ft['realm'] or
                            (not NOT_STATE.search(ft['group']) and (g_area[ft['group']] >= min_km2 or ft['group'] in top)))
     return feats
 
@@ -193,7 +194,8 @@ def colour_file(fn, feats, mode, flag_hues, prev, timelines):
     near shade of them, and last any colour; neighbours must stay 30 degrees of hue apart. A greedy pass (biggest
     first) is followed by trades that lower the total cost, where big states count more and a state whose flag has
     not changed pays a little to leave last file's tint, so colours hold steady from one map to the next."""
-    keyf = (lambda ft: ft['group']) if mode == 'g' else (lambda ft: ft['name'])
+    # a pinned group (the Habsburg Empire) is one country on the detailed map too: UNITED in index.html
+    keyf = (lambda ft: ft['group']) if mode == 'g' else (lambda ft: ft['group'] if ft['group'] in FL.PIN else ft['name'])
     nodes = {}
     for ft in feats:
         if mode == 'g' and not ft['major']: continue
@@ -234,6 +236,7 @@ def colour_file(fn, feats, mode, flag_hues, prev, timelines):
 
     def cost(k, h):
         c = rank[k].get(h, 4.0)
+        if k in FL.PIN and h != FL.TINT[k] % 360: c += 20   # a tint that must hold, whatever the neighbours
         p = prev.get(k)
         if p and p[1] == flags_now[k] and h != p[0]: c += 1.5
         return c * weight[k]
@@ -244,7 +247,7 @@ def colour_file(fn, feats, mode, flag_hues, prev, timelines):
     def best(k, skip=(), avoid=None):
         cs = [h for h in rank[k] if ok(k, h, skip) and (avoid is None or hue_dist(h, avoid) >= 30)]
         return min(cs, key=lambda h: cost(k, h)) if cs else None
-    order = sorted(keys, key=lambda k: -nodes[k]['area'])
+    order = sorted(keys, key=lambda k: (k not in FL.PIN, -nodes[k]['area']))   # pinned tints first
     for k in order:
         p = prev.get(k)
         h = best(k, (), None)
@@ -290,6 +293,8 @@ def main():
     names = set()
     for feats in data.values():
         for ft in feats: names |= {ft['name'], ft['group']} | ({ft['sub']} if ft['sub'] else set())
+    for fn in FILES:   # realms the map outlines around their member states (the Holy Roman Empire)
+        names |= set(json.load(open(os.path.join(OUT, 'borders_%s.json' % fn))).get('realms', {}))
     timelines = {n: timeline(n) for n in sorted(names)}
     timelines = {n: t for n, t in timelines.items() if t}
     used = sorted({r for t in timelines.values() for _, _, r in t})

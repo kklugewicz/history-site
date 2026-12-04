@@ -37,6 +37,9 @@ def polities(f):
             g = shape(ft['geometry']).buffer(0)
             n = ft['properties']['name']
             d[n] = d[n].union(g) if n in d else g
+        # a realm (the Holy Roman Empire) stands for all its land: its outline
+        for n, r in fc.get('realms', {}).items():
+            if n not in d: d[n] = shape(r['outline']).buffer(0)
         _geo[f] = d
     return _geo[f]
 

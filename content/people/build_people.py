@@ -37,6 +37,7 @@ for f in FILES:
         g[p['name']] = (p.get('sub') or p.get('part') or p['name']).strip()
         for k in ('sub', 'part'):
             if p.get(k): s.add(p[k])
+    s |= set(fc.get('realms', {}))   # the Holy Roman Empire, drawn as an outline over its states
     names[f], group[f] = s, g
 
 errs, warns = [], []

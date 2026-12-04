@@ -624,7 +624,7 @@ TL = {
     'Castile': [(1065, 1229, 'castile'), (1230, 1715, 'castile-leon')], 'Castilla': '=Castile', 'Castille': '=Castile',
     'León': [(1126, 1229, 'leon'), (1230, N, 'castile-leon')],
     'Aragón': [(1150, N, 'aragon')], 'Navarre': [(1234, 1841, 'navarre')], 'Asturias': [(908, 924, 'asturias')],
-    'Spanish Habsburg': '=Spain', 'Habsburg Netherlands': [(1506, 1713, 'burgundy-cross')],
+    'Spanish Habsburg': '=Spain', 'Habsburg Empire': [(1506, 1713, 'burgundy-cross')], 'Habsburg Netherlands': [(1506, 1713, 'burgundy-cross')],
     'Viceroyalty of New Spain': '=Spain', 'Viceroyalty of Peru': '=Spain', 'Viceroyalty of the Río de la Plata': '=Spain',
     'Viceroyalty of Brazil': '=Portugal',
     'Granada': [(N, N, None)],
@@ -637,7 +637,7 @@ TL = {
     'North German Confederation': '=Germany', 'United Kingdom of the Netherlands': '=Netherlands',
     'Bavaria': [(1180, 1918, 'bavaria')], 'Saxony': [(1806, 1918, 'saxony')], 'Hanover': [(1814, 1866, 'hanover')],
     'German Empire': '=Germany', 'East Germany': [(1949, 1958, 'iso:de'), (1959, 1990, 'ddr')], 'West Germany': [(1949, N, 'iso:de')],
-    'Austria': [(1918, 1937, 'iso:at'), (1938, 1945, 'de-nazi'), (1946, N, 'iso:at')],
+    'Austria': [(1230, 1937, 'iso:at'), (1938, 1945, 'de-nazi'), (1946, N, 'iso:at')],
     'Austria Hungary': [(1867, 1918, 'austria-hungary')], 'Austro-Hungarian Empire': '=Austria Hungary',
     'Hungary': [(1000, 1300, 'hu-arpad'), (1301, 1847, 'hu-arms'), (1848, N, 'iso:hu')], 'Imperial Hungary': [(N, N, 'hu-arms')],
     'Bohemia': [(1198, 1918, 'bohemia')],
@@ -785,7 +785,9 @@ SINCE = {
 }
 
 # preferred map tint (hue in degrees) for states whose colour readers know them by, when the flag alone would not say it
-TINT = {'Byzantine Empire': 290, 'Eastern Roman Empire': 290, 'Holy Roman Empire': 46}
+TINT = {'Byzantine Empire': 290, 'Eastern Roman Empire': 290, 'Holy Roman Empire': 46, 'Habsburg Empire': 46}
+# tints that hold against the neighbours' wishes: every land of the Habsburgs in one gold, 1516-1700
+PIN = {'Habsburg Empire'}
 
 # names and stories for modern flags that the map also shows in earlier centuries
 ISO_TITLES = {

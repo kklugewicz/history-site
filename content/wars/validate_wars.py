@@ -3,7 +3,8 @@ H = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(H, '..', '..', 'data')  # the site's border data
 files = json.load(open(os.path.join(D, 'timeline.json')))['borderFiles']
 yr = lambda f: -int(f[2:]) if f.startswith('bc') else int(f)
-names = {f: {x['properties']['name'] for x in json.load(open(os.path.join(D, 'borders_%s.json' % f)))['features']} for f in files}
+def _names(fc): return {x['properties']['name'] for x in fc['features']} | set(fc.get('realms', {}))   # a realm: the Holy Roman Empire's outline
+names = {f: _names(json.load(open(os.path.join(D, 'borders_%s.json' % f)))) for f in files}
 def file_for(y):
     ok = [f for f in files if yr(f) <= y]
     return ok[-1] if ok else files[0]

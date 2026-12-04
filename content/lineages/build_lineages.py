@@ -82,6 +82,8 @@ for i, f in enumerate(FILES):
         r['major'] = bool(FAMOUS.search(g) or FAMOUS.search(r['name']) or FAMOUS_FIVE.search(r['name']) or
                           (not NOT_STATE.search(g) and (gA[g] >= (10e3 if modern else 1.5e6) or g in top)))
         if i not in present[r['name']]: present[r['name']].append(i)
+    for n in fc.get('realms', {}):   # the Holy Roman Empire, drawn as an outline over its states
+        if i not in present[n]: present[n].append(i)
     snap.append(rows)
 
 
